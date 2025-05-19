@@ -1,0 +1,36 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+
+ERROR - 2021-09-18 01:19:18 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 06:11:46 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:43 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:43 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:44 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:44 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:44 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:44 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:45 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:45 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:45 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:45 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:01:46 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 07:18:45 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 15:00:42 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 15:00:43 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 15:12:46 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 18:07:04 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 20:03:47 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 20:03:48 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 20:03:48 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 20:26:17 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 20:31:13 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:51:00 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:51:05 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:51:11 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:51:28 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:51:38 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:51:38 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:54:38 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:54:43 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:54:45 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:54:50 --> 404 Page Not Found: /index
+ERROR - 2021-09-18 22:55:38 --> 404 Page Not Found: /index

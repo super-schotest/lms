@@ -1,0 +1,34 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+
+ERROR - 2021-03-24 10:00:31 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:06:59 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:10:18 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:36 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:36 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:38 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:38 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:38 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:39 --> 404 Page Not Found: ../modules/website/controllers//index
+ERROR - 2021-03-24 22:31:39 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:39 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:40 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:40 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:40 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:41 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:41 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:41 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:42 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:42 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 22:31:42 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:05:37 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:05:37 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:05:38 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:05:38 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:05:59 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:05:59 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:07:01 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:07:02 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:07:06 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:07:06 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:07:10 --> 404 Page Not Found: /index
+ERROR - 2021-03-24 23:07:10 --> 404 Page Not Found: /index

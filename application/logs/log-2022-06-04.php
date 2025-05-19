@@ -1,0 +1,29 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+
+ERROR - 2022-06-04 06:24:59 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 07:34:53 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 08:32:41 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:53:14 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:53:14 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:53:15 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:53:40 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:53:40 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:53:40 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:54:03 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:54:03 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:54:04 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:54:25 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:54:25 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 12:54:25 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 15:07:12 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 15:07:13 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 16:19:12 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 16:19:14 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 16:19:16 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 16:19:19 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 16:19:22 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 16:19:25 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 16:19:28 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 16:30:02 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 22:38:18 --> 404 Page Not Found: /index
+ERROR - 2022-06-04 23:21:53 --> 404 Page Not Found: /index

@@ -1,0 +1,36 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+
+ERROR - 2021-12-02 00:48:35 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 02:00:23 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 04:07:04 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 12:03:28 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:06 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:07 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:13 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:13 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:14 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:14 --> 404 Page Not Found: ../modules/website/controllers//index
+ERROR - 2021-12-02 14:21:15 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:15 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:16 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:16 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:16 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:17 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:17 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:17 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:17 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:17 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:18 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:21:18 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:44:14 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 14:44:14 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 15:15:11 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 18:58:58 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 19:14:04 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 20:41:43 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 20:41:44 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 21:08:42 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 23:22:38 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 23:22:43 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 23:24:53 --> 404 Page Not Found: /index
+ERROR - 2021-12-02 23:25:01 --> 404 Page Not Found: /index

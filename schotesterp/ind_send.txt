@@ -1,0 +1,1 @@
+http://trans.smsfresh.co/api/sendmsg.php?user=safvisalman&pass=123456&sender=VBPSJL&phone=8076691269,7065375724&text=Dear+Parent%2C%0D%0AKindly+pay+attention+to+your+ward+attendance.+Send+him%2Fher+regularly.+For+any+enquiry%2C+Connect-8948623570+%0D%0ARegards+%0D%0APrincipal+%0D%0AVBPSC&priority=ndnd&stype=normal

@@ -1,0 +1,35 @@
+<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+
+ERROR - 2021-12-01 00:59:52 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 00:59:53 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 00:59:54 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 01:03:13 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 01:24:08 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 05:01:50 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 05:41:45 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 07:32:29 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 07:32:29 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 07:32:29 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 07:32:29 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 09:19:16 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 09:19:17 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 09:19:19 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 14:09:51 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 15:35:50 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 17:30:45 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 18:02:33 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 18:10:43 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 18:33:21 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 18:47:48 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 19:22:40 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 20:05:43 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 21:21:20 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 21:22:56 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 21:26:30 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 21:45:20 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 22:49:41 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 23:00:10 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 23:08:12 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 23:08:16 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 23:09:22 --> 404 Page Not Found: /index
+ERROR - 2021-12-01 23:09:28 --> 404 Page Not Found: /index

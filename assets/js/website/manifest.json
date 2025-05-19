@@ -1,0 +1,20 @@
+{"dir" : "ltr",
+  "lang" : "en",
+  "name" : "SchoTest",
+  "scope" : "/",
+  "display" : "browser",
+  "start_url" : "https://schotest.com/",
+  "short_name" : "SchoTest",
+  "theme_color" : "transparent",
+  "description" : "SchoTest is a web portal for scholarship",
+  "orientation" : "any",
+  "background_color" : "transparent",
+  "related_applications" : "",
+  "prefer_related_applications" : "false",
+  "generated" : "undefined",
+  "icons" : [
+    {
+      "src": "https://schotest.com/assets/images/favicon.ico",
+      "sizes": "16x16"
+    }
+  ]}
