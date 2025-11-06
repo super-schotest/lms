@@ -240,11 +240,11 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                             <tr>
                                                 <td class="col-md-4"><?php echo $this->lang->line('admission_date'); ?></td>
                                                 <td class="col-md-5">                                          
-                                                    <?php if(!empty($student['admission_date'])) { echo date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($student['admission_date']));} ?></td>
+                                                    <?php if(!empty($student['admission_date'])) { echo date('d-m-Y', strtotime($student["admission_date"]));} ?></td>
                                             </tr>
                                             <tr>
                                                 <td><?php echo $this->lang->line('date_of_birth'); ?></td>
-                                                <td><?php if(!empty($student['admission_date'])) { echo date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($student['dob'])); } ?></td>
+                                                <td><?php if(!empty($student['dob'])) { echo date('d-m-Y', strtotime($student["dob"])); } ?></td>
                                             </tr>
                                             <tr>
                                                 <td><?php echo $this->lang->line('category'); ?></td>

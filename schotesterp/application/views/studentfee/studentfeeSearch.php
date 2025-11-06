@@ -115,7 +115,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                             <td><?php echo $student['admission_no']; ?></td>
                                             <td><?php echo $student['firstname'] . " " . $student['lastname']; ?></td>
                                             <td><?php echo $student['father_name']; ?></td>
-                                            <td><?php echo date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($student['dob'])); ?></td>
+                                            <td><?php echo date('d-m-Y', strtotime($student["dob"])); ?></td>
                                             <td><?php echo $student['guardian_phone']; ?></td>
                                             <td class="pull-right">
                                                 <!--<a  href="<?php echo base_url(); ?>studentfee/addfee/<?php echo $student['id'] ?>" target="_blank" class="btn btn-info btn-xs" data-toggle="tooltip" title="" data-original-title="">

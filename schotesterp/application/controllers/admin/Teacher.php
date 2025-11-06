@@ -256,6 +256,7 @@ class Teacher extends Admin_Controller {
     }
 
     function handle_upload() {
+        $error='';
         if (isset($_FILES["file"]) && !empty($_FILES['file']['name'])) {
             $allowedExts = array('jpg', 'jpeg', 'png');
             $temp = explode(".", $_FILES["file"]["name"]);
@@ -439,8 +440,15 @@ class Teacher extends Admin_Controller {
                         'staff_id' => $teachers[$i],
                     );
                 }
+                $staff_id=$teachers[$i];
+                $sch_setting_data = $this->setting_model->getSetting_by_Staff_id($staff_id);
                 $i++;
                 $this->classteacher_model->addClassTeacher($data);
+                $insert_data=array(
+                    'id'=>$sch_setting_data->id,
+                    'class_teacher'=>'yes'
+                );
+                $this->setting_model->add($insert_data);
             }
 
 
@@ -512,95 +520,140 @@ class Teacher extends Admin_Controller {
         $this->load->view('layout/footer', $data);
     }
 
-    function update_class_teacher() {
-
+    function update_class_teacher($class_id, $section_id)
+    {
         $this->session->set_userdata('top_menu', 'Academics');
         $this->session->set_userdata('sub_menu', 'classes/index');
-        $data['title'] = 'Add Class Teacher';
+        $data['title'] = 'Edit Class Teacher';
         $data['title_list'] = 'Class List';
+        $data['class_id'] = $class_id;
+        $data['section_id'] = $section_id; // Fixed: Use $section_id instead of $class_id
+
+        // Load necessary models
+        $this->load->model('Class_model');
+        $this->load->model('Section_model');
+        $this->load->model('Classteacher_model');
+        $this->load->model('Staff_model');
 
         $this->form_validation->set_rules(
-                'class', 'Class', array(
-            'required',
-            array('class_exists', array($this->class_model, 'class_exists'))
-                )
+            'class',
+            'Class',
+            array(
+                'required',
+                array('class_exists', array($this->Class_model, 'class_exists'))
+            )
         );
         $this->form_validation->set_rules('section', 'Section', 'trim|required|xss_clean');
         $this->form_validation->set_rules('teachers[]', 'Teacher', 'trim|required|xss_clean');
 
         if ($this->form_validation->run() == FALSE) {
+            // Load class and section lists
+            $data['classlist'] = $this->Class_model->get();
+            $data['sectionlist'] = $this->Section_model->getClassBySection($class_id); // Load sections for the given class
 
+            // Load assigned teachers for the class and section
+            $assignteacherlist = $this->Class_model->getClassTeacher();
+            $data['assignteacherlist'] = $assignteacherlist;
+
+            // Get the list of teachers assigned to this class and section
+            $teacherlist = $this->Classteacher_model->teacherByClassSection($class_id, $section_id);
+            //  $assignteacherlist = $this->class_model->getClassTeacher();
+            $data['assignteacherlist'] = $assignteacherlist;
+            foreach ($assignteacherlist as $key => $value) {
+                $classid = $value["class_id"];
+                $sectionid = $value["section_id"];
+
+                $tlist[] = $this->classteacher_model->teacherByClassSection($classid, $sectionid);
+            }
+            $data['tlist'] = $tlist;
+
+            // Create an array of assigned teacher IDs for pre-selecting checkboxes
+            $data['assigned_teacher_ids'] = array_column($teacherlist, 'id');
+
+            // Load all teachers
+            $data['teacherlist'] = $this->Staff_model->getStaffbyrole(2);
+
+            $this->load->view('layout/header', $data);
+            $this->load->view('class/classTeacherEdit', $data);
+            $this->load->view('layout/footer', $data);
         } else {
-
+            // Handle form submission
             $section = $this->input->post('section');
-            $prev_teacher = $this->input->post('classteacherid');
-            $staff_id = $this->input->post('teachers');
+            $prev_teacher = $this->input->post('classteacherid') ?: [];
+            $staff_id = $this->input->post('teachers') ?: [];
             $class_id = $this->input->post('class');
-            if (!isset($prev_teacher)) {
-                $prev_teacher = array();
-            }
-            $add_result = array_diff($staff_id, $prev_teacher);
-            $delete_result = array_diff($prev_teacher, $staff_id);
+            $previous_teacher = $this->classteacher_model->teacherByClassSection($class_id, $section);
 
+            // Find teachers to add and remove
+            $add_result = array_diff($staff_id, $previous_teacher);
+            if(count($previous_teacher)>1)
+            {
+                $delete_result = array_diff($staff_id,$previous_teacher);
+            }
+            else{
+                    $delete_result = array_diff($previous_teacher,$staff_id);
+                    $delete_result[0]=$delete_result[0]['id'];
+
+            }
+
+            $update_array = [];
+            $insert_array = [];
+
+            // Create a map of previous_teacher by id for quick lookup
+            $teacher_map = [];
+            foreach ($previous_teacher as $teacher) {
+                $teacher_map[$teacher['id']] = $teacher;
+            }
+
+            // Compare new_ids with existing teacher IDs
+            foreach ($staff_id as $id) {
+                if (isset($teacher_map[$id])) {
+                    $update_array[] = [
+                        'id' => $id,
+                        'ctid' => $teacher_map[$id]['ctid']
+                    ];
+                } else {
+                    $insert_array[] = $id;
+                }
+            }
+
+            // Add new teachers
             if (!empty($add_result)) {
-                $teacher_batch_array = array();
-                foreach ($add_result as $teacher_add_key => $teacher_add_value) {
-
-                    $teacher_batch_array[] = $teacher_add_value;
+                // $insert_array = [];
+                if (!empty($update_array)) {
+                    foreach ($update_array as $teacher_id) {
+                        $temp_array = [
+                            'id' => $teacher_id['ctid'],
+                            'class_id' => $class_id,
+                            'section_id' => $section,
+                            'staff_id' => $teacher_id['id'],
+                        ];
+                        $new_update_array[] = $temp_array;
+                        $this->Classteacher_model->updateClassTeacher($new_update_array);
+                    }
+                }
+                if (!empty($insert_array)) {
+                    foreach ($insert_array as $teacher_id) {
+                        $temp_array = [
+                            'class_id' => $class_id,
+                            'section_id' => $section,
+                            'staff_id' => $teacher_id,
+                        ];
+                        $new_insert_array[] = $temp_array;
+                        $this->Classteacher_model->updateClassTeacher($new_insert_array);
+                    }
                 }
 
-                $insert_array = array();
-                foreach ($teacher_batch_array as $vec_key => $vec_value) {
-
-                    $vehicle_array = array(
-                        'class_id' => $class_id,
-                        'section_id' => $section,
-                        'staff_id' => $vec_value,
-                    );
-                    $this->classteacher_model->addClassTeacher($vehicle_array);
-                    $insert_array[] = $vehicle_array;
-                }
             }
 
-
+            // Remove teachers
             if (!empty($delete_result)) {
-                $classteacher_delete_array = array();
-                foreach ($delete_result as $vec_delete_key => $vec_delete_value) {
-
-                    $classteacher_delete_array[] = $vec_delete_value;
-                }
-
-                print_r($classteacher_delete_array);
-                $this->classteacher_model->delete($class_id, $section, $classteacher_delete_array);
+                $this->Classteacher_model->delete($class_id, $section, $delete_result);
             }
 
+            $this->session->set_flashdata('msg', '<div class="alert alert-success">Class teacher updated successfully</div>');
             redirect('admin/teacher/assign_class_teacher');
         }
-        $classlist = $this->class_model->get();
-        $data['classlist'] = $classlist;
-
-        $sectionlist = $this->section_model->get();
-        $data['sectionlist'] = $sectionlist;
-
-
-        $assignteacherlist = $this->class_model->getClassTeacher();
-        $data['assignteacherlist'] = $assignteacherlist;
-
-        foreach ($assignteacherlist as $key => $value) {
-            $class_id = $value["class_id"];
-            $section_id = $value["section_id"];
-
-            $tlist[] = $this->classteacher_model->teacherByClassSection($class_id, $section_id);
-        }
-        $data["tlist"] = $tlist;
-
-        $teacherlist = $this->staff_model->getStaffbyrole($role = 2);
-
-        $data['teacherlist'] = $teacherlist;
-
-        $this->load->view('layout/header', $data);
-        $this->load->view('class/classTeacher', $data);
-        $this->load->view('layout/footer', $data);
     }
 
     function classteacherdelete($class_id, $section_id) {

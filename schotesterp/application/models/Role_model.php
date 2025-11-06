@@ -17,6 +17,25 @@ class Role_model extends CI_Model {
      * @return mixed
      */
     public function get($id = null) {
+         $login_role = array_keys(session_get('admin')['roles']);
+          $current_role_id = session_get('admin')['roles'][$login_role[0]];
+            if ($login_role[0] == "Regional Admin") {             
+                 $this->db->where('roles.id<>', 7);
+                 $this->db->where('roles.id<>', $current_role_id);
+            }
+            else if($login_role[0] == "School Admin")
+            {
+                 $this->db->where('roles.id<>', 7);
+                 $this->db->where('roles.id<>', $current_role_id);
+                 $this->db->where('roles.name<>', 'Regional Admin');
+            }
+            else if($login_role[0] !== "Super Admin")
+            {
+                $this->db->where('roles.id<>', 7);
+                 $this->db->where('roles.id<>', $current_role_id);
+                 $this->db->where('roles.name<>', 'Regional Admin');
+                 $this->db->where('roles.name<>', 'School Admin');
+            }
         $this->db->select()->from('roles');
         if ($id != null) {
             $this->db->where('roles.id', $id);
@@ -137,7 +156,15 @@ class Role_model extends CI_Model {
     }
 
     public function count_roles($id) {
-
+          $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+              $this->db->where('staff.ro_id', $ro_id);
+        }
+        else if($login_role[0] == "School Admin") {
+             $school_id = session_get('admin')['id'];
+             $this->db->where('staff.school_id', $school_id);
+        }
         $query = $this->db->select("*")->join("staff", "staff.id = staff_roles.staff_id")->where("staff_roles.role_id", $id)->where("staff.is_active", 1)->get("staff_roles");
 
         return $query->num_rows();

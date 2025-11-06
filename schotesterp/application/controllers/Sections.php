@@ -25,8 +25,16 @@ class Sections extends Admin_Controller {
             $this->load->view('section/sectionList', $data);
             $this->load->view('layout/footer', $data);
         } else {
+             $login_role = array_keys(session_get('admin')['roles']);
+
+            if ($login_role[0] == "Teacher") {
+                $school_id = session_get('admin')['school_id'];
+            } else if ($login_role[0] == "School Admin") {
+                $school_id = session_get('admin')['id'];
+            }
             $data = array(
                 'section' => $this->input->post('section'),
+                'school_id'=>$school_id
             );
             $this->section_model->add($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Section added successfully</div>');

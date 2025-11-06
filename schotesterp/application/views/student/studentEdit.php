@@ -110,7 +110,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label for="exampleInputEmail1"><?php echo $this->lang->line('date_of_birth'); ?></label><small class="req"> *</small>
-                                                <input id="dob" name="dob" placeholder="" type="text" class="form-control"  value="<?php echo set_value('dob', date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($student['dob']))); ?>" />
+                                                <input id="dob" name="dob" placeholder="" type="date" class="form-control"  value="<?php echo set_value('dob', date('d-m-Y', strtotime($student["dob"]))); ?>" />
                                                 <span class="text-danger"><?php echo form_error('dob'); ?></span>
                                             </div>
                                         </div>
@@ -166,7 +166,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label for="exampleInputEmail1"><?php echo $this->lang->line('admission_date'); ?></label>
-                                                <input id="admission_date" name="admission_date" placeholder="" type="text" class="form-control"  value="<?php echo set_value('admission_date', date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($student['admission_date']))); ?>" readonly="readonly" />
+                                                <input id="admission_date" name="admission_date" placeholder="" type="date" class="form-control"  value="<?php echo set_value('admission_date', date('d-m-Y', strtotime($student["admission_date"]))); ?>"/>
                                                 <span class="text-danger"><?php echo form_error('admission_date'); ?></span>
                                             </div>
                                         </div>
@@ -196,6 +196,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                                             <span class="text-danger"><?php echo form_error('house'); ?></span>
                                                         </div>
                                                     </div>
+                                                     <?php if(!in_array(session_get('admin')['ro_id'],$this->config->item('specific_student_ui_ro_id'))) {?>
                                          <div class="col-md-3">
                                                         <div class="form-group">
                                                             <label for="exampleInputEmail1"><?php echo $this->lang->line('house') ?></label>
@@ -210,7 +211,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                                             <span class="text-danger"><?php echo form_error('house'); ?></span>
                                                         </div>
                                                     </div>
-
+                                                    <?php } ?>
                                                    
                                                     <div class="col-md-3 col-xs-12">
                                                         <div class="form-group">
@@ -241,7 +242,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
 
 
                                                             ?>
-                                                           <input type="text" value="<?php echo $student["measurement_date"] ?>" id="measure_date" name="measure_date" class="form-control"  value="<?php echo set_value('measure_date', date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($student['measurement_date']))); ?>">
+                                                           <input type="date" value="<?php echo $student["measurement_date"] ?>" id="measure_date" name="measure_date" class="form-control"  value="<?php echo set_value('measure_date', date('d-m-Y', strtotime($student["measurement_date"]))); ?>">
                                                             <span class="text-danger"><?php echo form_error('measure_date'); ?></span>
                                                         </div>
                                                     </div>
@@ -568,6 +569,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                     </div>
                                 </div>
                             </div> 
+                             <?php if(!in_array(session_get('admin')['ro_id'],$this->config->item('specific_student_ui_ro_id'))) {?>
                             <div class="tshadow mb25 bozero">
                                 <h3 class="pagetitleh2"><?php echo $this->lang->line('address_details'); ?></h3>
                                 <div class="around10">  
@@ -675,6 +677,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                     </div>
                                 </div>
                             </div>    
+                            <?php } ?>
                             <div class="box-footer">
 
                               <button type="submit" class="btn btn-info pull-right"><?php echo $this->lang->line('save'); ?></button>
@@ -709,7 +712,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
             getSectionByClass(class_id, 0, 'sibiling_section_id');
         });
 
-        $('#dob,#admission_date,#measure_date').datepicker({
+        $('#measure_date').datepicker({
             format: date_format,
             autoclose: true
         });

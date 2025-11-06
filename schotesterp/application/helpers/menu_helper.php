@@ -104,5 +104,12 @@ function admin_url($url = '') {
         return site_url() . 'site/login';
     }
 }
-
+if (!function_exists('session_get')) {
+    function session_get($value)
+    {
+        $CI = get_instance();
+        $session_val = $CI->session->userdata($value);
+        return $session_val;
+    }
+}
 ?>

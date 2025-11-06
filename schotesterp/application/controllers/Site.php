@@ -3,9 +3,11 @@
 if (!defined('BASEPATH'))
     exit('No direct script access allowed');
 
-class Site extends Public_Controller {
+class Site extends Public_Controller
+{
 
-    public function __construct() {
+    public function __construct()
+    {
         parent::__construct();
         $this->check_installation();
         if ($this->config->item('installed') == true) {
@@ -13,6 +15,7 @@ class Site extends Public_Controller {
         }
 
         $this->load->model("staff_model");
+        $this->load->model("student_model");
         $this->load->library('Auth');
         $this->load->library('Enc_lib');
         $this->load->library('mailer');
@@ -20,7 +23,8 @@ class Site extends Public_Controller {
         $this->mailer;
     }
 
-    private function check_installation() {
+    private function check_installation()
+    {
         if ($this->uri->segment(1) !== 'install') {
             $this->load->config('migration');
             if ($this->config->item('installed') == false && $this->config->item('migration_enabled') == false) {
@@ -34,7 +38,8 @@ class Site extends Public_Controller {
         }
     }
 
-    function login() {
+    function login()
+    {
 
         if ($this->auth->logged_in()) {
             $this->auth->is_logged_in(true);
@@ -58,41 +63,46 @@ class Site extends Public_Controller {
             );
             $setting_result = $this->setting_model->get();
             $result = $this->staff_model->checkLogin($login_post);
-           
+
 
             if ($result) {
-                if($result->is_active){
-                     $setting_result = $this->setting_model->get();
-                $session_data = array(
-                    'id' => $result->id,
-                    'username' => $result->name,
-                    'email' => $result->email,
-                    'roles' => $result->roles,
-                    'date_format' => $setting_result[0]['date_format'],
-                    'currency_symbol' => $setting_result[0]['currency_symbol'],
-                    'start_month' => $setting_result[0]['start_month'],
-                    'school_name' => $setting_result[0]['name'],
-                    'timezone' => $setting_result[0]['timezone'],
-                    'sch_name' => $setting_result[0]['name'],
-                    'language' => array('lang_id' => $setting_result[0]['lang_id'], 'language' => $setting_result[0]['language']),
-                    'is_rtl' => $setting_result[0]['is_rtl'],
-                    'theme' => $setting_result[0]['theme'],
-                );
-                $this->session->set_userdata('admin', $session_data);
-                $role = $this->customlib->getStaffRole();
-                $role_name = json_decode($role)->name;
-                $this->customlib->setUserLog($this->input->post('username'), $role_name);
+                if ($result->is_active) {
+                    $setting_result = $this->setting_model->get();
+                    $session_data = array(
+                        'id' => $result->id,
+                        'username' => $result->name,
+                        'email' => $result->email,
+                        'roles' => $result->roles,
+                        'date_format' => $setting_result[0]['date_format'],
+                        'currency_symbol' => $setting_result[0]['currency_symbol'],
+                        'start_month' => $setting_result[0]['start_month'],
+                        'school_name' => $result->name . ' ' . $result->surname,
+                        'timezone' => $setting_result[0]['timezone'],
+                        'sch_name' => $setting_result[0]['name'],
+                        'language' => array('lang_id' => $setting_result[0]['lang_id'], 'language' => $setting_result[0]['language']),
+                        'is_rtl' => $setting_result[0]['is_rtl'],
+                        'theme' => $setting_result[0]['theme'],
+                        'school_id' => $result->school_id,
+                        'ro_id' => $result->ro_id,
+                        'current_session_id' => $setting_result[0]['session_id'],
+                        'address' => $result->permanent_address,
+                        'contact_no' => $result->contact_no
+                    );
+                    $this->session->set_userdata('admin', $session_data);
+                    $role = $this->customlib->getStaffRole();
+                    $role_name = json_decode($role)->name;
+                    $this->customlib->setUserLog($this->input->post('username'), $role_name);
 
-                if (isset($_SESSION['redirect_to']))
-                    redirect($_SESSION['redirect_to']);
-                else
-                    redirect('admin/admin/dashboard');
-            }else{
-                 $data['error_message'] = 'Your account is disabled please contact to administrator';
-                    
-                  $this->load->view('admin/login', $data);
-            }
-               
+                    if (isset($_SESSION['redirect_to']))
+                        redirect($_SESSION['redirect_to']);
+                    else
+                        redirect('admin/admin/dashboard');
+                } else {
+                    $data['error_message'] = 'Your account is disabled please contact to administrator';
+
+                    $this->load->view('admin/login', $data);
+                }
+
             } else {
                 $data['error_message'] = 'Invalid Username or Password';
                 $this->load->view('admin/login', $data);
@@ -100,7 +110,8 @@ class Site extends Public_Controller {
         }
     }
 
-    function logout() {
+    function logout()
+    {
         $admin_session = $this->session->userdata('admin');
         $student_session = $this->session->userdata('student');
         $this->auth->logout();
@@ -113,7 +124,8 @@ class Site extends Public_Controller {
         }
     }
 
-    function forgotpassword() {
+    function forgotpassword()
+    {
 
 
         $this->form_validation->set_rules('email', 'Email', 'trim|valid_email|required|xss_clean');
@@ -154,7 +166,8 @@ class Site extends Public_Controller {
     }
 
     //reset password - final step for forgotten password
-    public function admin_resetpassword($verification_code = null) {
+    public function admin_resetpassword($verification_code = null)
+    {
         if (!$verification_code) {
             show_404();
         }
@@ -199,7 +212,8 @@ class Site extends Public_Controller {
     }
 
     //reset password - final step for forgotten password
-    public function resetpassword($role = null, $verification_code = null) {
+    public function resetpassword($role = null, $verification_code = null)
+    {
         if (!$role || !$verification_code) {
             show_404();
         }
@@ -243,7 +257,8 @@ class Site extends Public_Controller {
         }
     }
 
-    function ufpassword() {
+    function ufpassword()
+    {
         $this->form_validation->set_rules('username', 'Email', 'trim|required|xss_clean');
         $this->form_validation->set_rules('user[]', 'User Type', 'trim|required|xss_clean');
         if ($this->form_validation->run() == FALSE) {
@@ -284,7 +299,8 @@ class Site extends Public_Controller {
         }
     }
 
-    function forgotPasswordBody($name, $resetPassLink) {
+    function forgotPasswordBody($name, $resetPassLink)
+    {
         //===============
         $subject = "Password Update Request";
         $body = 'Dear ' . $name . ', 
@@ -298,9 +314,10 @@ class Site extends Public_Controller {
         return json_encode(array('subject' => $subject, 'body' => $body));
     }
 
-    function userlogin() {
-        
-        echo "Unauthorised Login"; die(); //  used to block user login to make it work remothis line
+    function userlogin()
+    {
+
+        // echo "Unauthorised Login"; die(); //  used to block user login to make it work remothis line
         if ($this->auth->user_logged_in()) {
             $this->auth->user_redirect();
         }
@@ -324,7 +341,8 @@ class Site extends Public_Controller {
 
             if (isset($login_details) && !empty($login_details)) {
                 $user = $login_details[0];
-
+                $students_data = $this->student_model->get_Students_School_Session($user->user_id);
+                $school = $students_data[0]['school_firstname'] . ' ' . $students_data[0]['school_lastname'];
                 if ($user->is_active == "yes") {
 
                     if ($user->role == "student") {
@@ -334,7 +352,8 @@ class Site extends Public_Controller {
                         $result = $this->user_model->checkLoginParent($login_post);
                     }
 
-                 
+// print_r($result);
+// die();
                     if ($result != false) {
                         $setting_result = $this->setting_model->get();
                         if ($result[0]->role == "student") {
@@ -346,17 +365,19 @@ class Site extends Public_Controller {
                                 'date_format' => $setting_result[0]['date_format'],
                                 'currency_symbol' => $setting_result[0]['currency_symbol'],
                                 'timezone' => $setting_result[0]['timezone'],
-                                'sch_name' => $setting_result[0]['name'],
+                                'sch_name' => $school,
                                 'language' => array('lang_id' => $setting_result[0]['lang_id'], 'language' => $setting_result[0]['language']),
                                 'is_rtl' => $setting_result[0]['is_rtl'],
                                 'theme' => $setting_result[0]['theme'],
                                 'image' => $result[0]->image,
+                                'session_id' => $students_data[0]['session_id'],
+                                'school_id' => $students_data[0]['school_id'],
                             );
                             $this->session->set_userdata('student', $session_data);
                             $this->customlib->setUserLog($result[0]->username, $result[0]->role);
                             redirect('user/user/dashboard');
                         } else if ($result[0]->role == "parent") {
-                           
+
                             if ($result[0]->guardian_relation == "Father") {
                                 $image = $result[0]->father_pic;
                             } else if ($result[0]->guardian_relation == "Mother") {
@@ -372,18 +393,20 @@ class Site extends Public_Controller {
                                 'username' => $result[0]->guardian_name,
                                 'date_format' => $setting_result[0]['date_format'],
                                 'timezone' => $setting_result[0]['timezone'],
-                                'sch_name' => $setting_result[0]['name'],
+                                'sch_name' => $school,
                                 'currency_symbol' => $setting_result[0]['currency_symbol'],
                                 'language' => array('lang_id' => $setting_result[0]['lang_id'], 'language' => $setting_result[0]['language']),
                                 'is_rtl' => $setting_result[0]['is_rtl'],
                                 'theme' => $setting_result[0]['theme'],
                                 'image' => $image,
+                                'session_id' => $students_data[0]['session_id'],
+                                'school_id' => $students_data[0]['school_id'],
                             );
                             $this->session->set_userdata('student', $session_data);
                             $s = array();
                             $user_id = ($result[0]->id);
                             $students_array = $this->student_model->read_siblings_students($user_id);
-                        
+
                             $child_student = array();
                             foreach ($students_array as $std_key => $std_val) {
                                 $child = array(
@@ -401,7 +424,7 @@ class Site extends Public_Controller {
                         $this->load->view('userlogin', $data);
                     }
                 } else {
-                    $data['error_message'] =  'Your account is disabled please contact to administrator';
+                    $data['error_message'] = 'Your account is disabled please contact to administrator';
                     $this->load->view('userlogin', $data);
                 }
             } else {

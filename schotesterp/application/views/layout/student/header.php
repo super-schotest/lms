@@ -124,6 +124,8 @@
                                         </ul>
                                     </li><?php
                                     $student_data = $this->customlib->getLoggedInUserData();
+                                    // print_r($student_data);
+                                    // die();
 									 $file ="uploads/student_images/no_image.png";
 									 $image= "uploads/student_images/no_image.png";
 

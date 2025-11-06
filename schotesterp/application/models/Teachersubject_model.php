@@ -80,14 +80,44 @@ class Teachersubject_model extends CI_Model {
             return $query->result_array();
     }
 
-    public function getSubjectByClsandSection($class_id, $section_id) {
-
+    public function getSubjectByClsandSection($class_id, $section_id , $session_id = null) {
+        if($this->current_session == null) { 
+            $this->current_session = $session_id;
+        }
         $sql = "SELECT teacher_subjects.*,staff.name as `teacher_name`, staff.surname, subjects.name,subjects.type,subjects.code FROM `teacher_subjects` INNER JOIN subjects ON teacher_subjects.subject_id = subjects.id INNER JOIN class_sections ON teacher_subjects.class_section_id = class_sections.id INNER JOIN staff ON staff.id = teacher_subjects.teacher_id  WHERE class_sections.class_id =" . $this->db->escape($class_id) . " and class_sections.section_id=" . $this->db->escape($section_id) . " and teacher_subjects.session_id=" . $this->db->escape($this->current_session);
 
         $query = $this->db->query($sql);
 
         return $query->result_array();
     }
+
+  public function getTeacherTimetable( $staff_id, $session_id = null) {
+    if ($this->current_session == null) {
+        $this->current_session = $session_id;
+    }
+
+    $sql = "SELECT 
+                timetables.*, 
+                staff.name AS staff_first_name, 
+                staff.surname AS staff_lastname, 
+                subjects.name AS subject_name,
+                classes.class
+            FROM timetables
+            JOIN teacher_subjects ON teacher_subjects.id = timetables.teacher_subject_id
+            JOIN staff ON staff.id = teacher_subjects.teacher_id
+            JOIN subjects ON subjects.id = teacher_subjects.subject_id
+            JOIN class_sections ON class_sections.id = teacher_subjects.class_section_id
+            JOIN classes ON classes.id = class_sections.class_id
+
+            WHERE  teacher_subjects.session_id =$session_id 
+              AND staff.id = $staff_id
+            GROUP BY classes.id";
+
+    $query = $this->db->query($sql);
+
+    return $query->result_array();
+}
+
 
     public function getSubjectByClass($class_id) {
 

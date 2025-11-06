@@ -95,56 +95,104 @@
                     <div class="box-header with-border">
                         <h3 class="box-title"><i class="fa fa-search"></i> <?php echo $this->lang->line('select_criteria'); ?></h3>
                     </div>
-                    <form id='form1' action="<?php echo site_url('admin/staffattendance/index') ?>"  method="post" accept-charset="utf-8">
-                        <div class="box-body">
-                            <?php
-                            if ($this->session->flashdata('msg')) {
+            <form id='form1' action="<?php echo site_url('admin/staffattendance/index') ?>" method="post" accept-charset="utf-8">
+    <div class="box-body">
+        <?php
+        if ($this->session->flashdata('msg')) {
+            echo $this->session->flashdata('msg');
+        }
+        ?>
 
+        <?php echo $this->customlib->getCSRF(); ?>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="form-group">
+                    <label for="class_id"><?php echo $this->lang->line('role'); ?></label>
+                    <select autofocus id="class_id" name="user_id" class="form-control">
+                        <option value="select"><?php echo $this->lang->line('select'); ?></option>
+                        <?php foreach ($classlist as $key => $class) { ?>
+                            <option value="<?php echo $class["name"] ?>" <?php echo ($class["name"] == $user_type_id) ? 'selected' : ''; ?>>
+                                <?php echo $class["name"]; ?>
+                            </option>
+                        <?php } ?>
+                    </select>
+                    <span class="text-danger"><?php echo form_error('class_id'); ?></span>
+                </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label for="date">
+                            <?php echo $this->lang->line('attendance'); ?>
+                            <?php echo $this->lang->line('date'); ?>
+                        </label>
+                        <input id="date" name="date" placeholder="dd/mm/yyyy" type="text" class="form-control"
+                            value="<?php echo set_value('date', date($this->customlib->getSchoolDateFormat())); ?>" required />
+                        <span class="text-danger" id="date-error"><?php echo form_error('date'); ?></span>
+                    </div>
+                </div>
+                </div>
+                </div>
+                
+                <div class="box-footer">
+                    <button type="submit" name="search" value="search" class="btn btn-primary btn-sm pull-right checkbox-toggle">
+                        <i class="fa fa-search"></i> <?php echo $this->lang->line('search'); ?>
+                    </button>
+                </div>
+                </form>
+                
+                <script>
+                    document.addEventListener("DOMContentLoaded", function () {
+                        const dateInput = document.getElementById("date");
+                        const errorSpan = document.getElementById("date-error");
+                        const form = document.getElementById("form1");
 
-                                echo $this->session->flashdata('msg');
+                        // Allow only numbers and slash while typing
+                        dateInput.addEventListener("input", function () {
+                            this.value = this.value.replace(/[^0-9\/]/g, '').slice(0, 10);
+                        });
+
+                        // Validate date format and correctness
+                        function isValidDate(dateString) {
+                            const parts = dateString.split("/");
+                            if (parts.length !== 3) return false;
+
+                            const day = parseInt(parts[0], 10);
+                            const month = parseInt(parts[1], 10);
+                            const year = parseInt(parts[2], 10);
+
+                            if (isNaN(day) || isNaN(month) || isNaN(year)) return false;
+                            if (year < 1900 || year > 2100) return false;
+
+                            const date = new Date(year, month - 1, day);
+                            return (
+                                date.getFullYear() === year &&
+                                date.getMonth() === month - 1 &&
+                                date.getDate() === day
+                            );
+                        }
+
+                        // Prevent form submit if invalid date
+                        form.addEventListener("submit", function (e) {
+                            if (!isValidDate(dateInput.value)) {
+                                e.preventDefault();
+                                errorSpan.textContent = "Please enter a valid date (dd/mm/yyyy)";
+                                dateInput.classList.add("is-invalid");
+                            } else {
+                                errorSpan.textContent = "";
+                                dateInput.classList.remove("is-invalid");
                             }
-                            ?>
+                        });
 
-                            <?php echo $this->customlib->getCSRF(); ?>
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="exampleInputEmail1"><?php echo $this->lang->line('role'); ?></label>
-
-                                        <select autofocus="" id="class_id" name="user_id" class="form-control" >
-                                            <option value="select"><?php echo $this->lang->line('select'); ?></option>
-                                            <?php
-                                            foreach ($classlist as $key => $class) {
-                                                ?>
-                                                <option value="<?php echo $class["type"] ?>"   <?php
-                                                if ($class["type"] == $user_type_id) {
-                                                    echo "selected =selected";
-                                                }
-                                                ?>><?php print_r($class["type"]) ?></option>
-                                                        <?php
-                                                    }
-                                                    ?>
-                                        </select>
-                                        <span class="text-danger"><?php echo form_error('class_id'); ?></span>
-                                    </div>
-                                </div>
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label for="exampleInputEmail1">
-                                            <?php echo $this->lang->line('attendance'); ?>
-                                            <?php echo $this->lang->line('date'); ?>
-                                        </label>
-                                        <input id="date" name="date" placeholder="" type="text" class="form-control"  value="<?php echo set_value('date', date($this->customlib->getSchoolDateFormat())); ?>" readonly="readonly"/>
-                                        <span class="text-danger"><?php echo form_error('date'); ?></span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="box-footer">
-                            <button type="submit" name="search" value="search" class="btn btn-primary btn-sm pull-right checkbox-toggle"><i class="fa fa-search"></i> <?php echo $this->lang->line('search'); ?></button>
-                        </div>
-                    </form>
+                        // Clear error on blur if valid
+                        dateInput.addEventListener("blur", function () {
+                            if (isValidDate(this.value)) {
+                                errorSpan.textContent = "";
+                                this.classList.remove("is-invalid");
+                            }
+                        });
+                    });
+                </script>
                 </div>
                 <?php
                 if (isset($resultlist)) {

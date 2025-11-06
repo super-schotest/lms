@@ -57,6 +57,26 @@ class Book_model extends CI_Model {
     }
 
     public function listbook() {
+         
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('books.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('books.school_id', $school_id);
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('books.school_id', $school_id);
+        }
+    
         $this->db->select()->from('books');
         $this->db->limit(10);
         $this->db->order_by("id", "desc");
@@ -90,5 +110,35 @@ class Book_model extends CI_Model {
         $query = $this->db->get();
         return $query->row_array();
     }
+
+
+public function listbookForStudent($school_id, $student_id) {
+    $this->db->select("
+        books.*,
+        book_issues.return_date,
+        CASE WHEN book_issues.book_id IS NOT NULL THEN 'yes' ELSE 'no' END as is_issued
+    ")
+    ->from('books')
+    // join with condition only if $student_id is provided
+    ->join(
+        'book_issues',
+        'books.id = book_issues.book_id' .
+        ($student_id !== null ? ' AND book_issues.member_id = '.$this->db->escape($student_id) : ''),
+        'left'
+    )
+    ->join(
+        'libarary_members',
+        // move the member_type condition inside the join
+        'book_issues.member_id = libarary_members.member_id AND libarary_members.member_type = "student"',
+        'left'
+    )
+    ->where('books.school_id', $school_id)
+    ->order_by('books.id','desc')
+    ->limit(10);
+
+    $query = $this->db->get();
+    return $query->result_array();
+}
+
 
 }

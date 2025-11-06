@@ -43,6 +43,19 @@ class Class_model extends CI_Model {
             } else {
                 $this->db->order_by('id');
             }
+              $login_role = array_keys(session_get('admin')['roles']);
+
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('classes.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('classes.school_id', $school_id);
+        } else if ($login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+            $school_ids = $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+            $this->db->where_in('classes.school_id', $school_ids);
+        }
             $query = $this->db->get();
             if ($id != null) {
                 $classlist = $query->row_array();
@@ -150,6 +163,17 @@ class Class_model extends CI_Model {
 
     public function getClassTeacher() {
 
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('staff.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('staff.school_id', $school_id);
+        }else if ($login_role[0] == "Regional Admin") {
+                $ro_id = session_get('admin')['id'];
+                $this->db->where('staff.ro_id', $ro_id);
+        }
         $query = $this->db->select('staff.*,class_teacher.id as ctid,classes.class,classes.id as class_id,sections.id as section_id,sections.section')->join("staff", "class_teacher.staff_id = staff.id")->join("classes", "class_teacher.class_id = classes.id")->join("sections", "class_teacher.section_id = sections.id")->group_by("class_teacher.class_id, class_teacher.section_id")->get("class_teacher");
        
 	  // echo $this->db->last_query();

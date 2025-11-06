@@ -173,6 +173,7 @@
                 <div class="col-md-<?php echo $div_rol ?>">
 
                     <?php foreach ($roles as $key => $value) {
+                        if($key=="Super Admin") continue;
                         ?>
 
                         <div class="info-box">

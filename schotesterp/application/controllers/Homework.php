@@ -51,8 +51,14 @@ class Homework extends Admin_Controller {
             $data["homeworklist"][$key]["report"] = $report;
             $create_data = $this->staff_model->get($value["created_by"]);
             $eval_data = $this->staff_model->get($value["evaluated_by"]);
-            $created_by = $create_data["name"] . " " . $create_data["surname"];
-            $evaluated_by = $eval_data["name"] . " " . $create_data["surname"];
+       $created_by = (is_array($create_data) && isset($create_data["name"], $create_data["surname"])) 
+              ? $create_data["name"] . " " . $create_data["surname"] 
+              : '-';
+
+$evaluated_by = (is_array($eval_data) && isset($eval_data["name"], $eval_data["surname"])) 
+                ? $eval_data["name"] . " " . $eval_data["surname"] 
+                : '-';
+
             $data["homeworklist"][$key]["created_by"] = $created_by;
             $data["homeworklist"][$key]["evaluated_by"] = $evaluated_by;
         }
@@ -254,8 +260,16 @@ class Homework extends Admin_Controller {
 
             $create_data = $this->staff_model->get($result["created_by"]);
             $eval_data = $this->staff_model->get($result["evaluated_by"]);
-            $created_by = $create_data["name"] . " " . $create_data["surname"];
-            $evaluated_by = $eval_data["name"] . " " . $create_data["surname"];
+            // $created_by = $create_data["name"] . " " . $create_data["surname"];
+            // $evaluated_by = $eval_data["name"] . " " . $create_data["surname"];
+            $created_by = (is_array($create_data) && isset($create_data["name"], $create_data["surname"])) 
+              ? $create_data["name"] . " " . $create_data["surname"] 
+              : '-';
+
+$evaluated_by = (is_array($eval_data) && isset($eval_data["name"], $eval_data["surname"])) 
+                ? $eval_data["name"] . " " . $eval_data["surname"] 
+                : '-';
+
             $data["created_by"] = $created_by;
             $data["evaluated_by"] = $evaluated_by;
         }

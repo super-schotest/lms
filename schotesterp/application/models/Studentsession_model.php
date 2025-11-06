@@ -60,8 +60,27 @@ class Studentsession_model extends CI_Model {
     }
 
     public function getTotalStudentBySession() {
-        $query = "SELECT count(*) as `total_student` FROM `student_session` INNER JOIN students on students.id=student_session.student_id where student_session.session_id=" . $this->db->escape($this->current_session) . " and students.is_active = 'yes' ";
-        $query = $this->db->query($query);
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin" )
+        {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+           
+        }
+        else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
+        $this->db->select('count(*) as `total_student`')->from('student_session');
+        $this->db->join('students', 'students.id = student_session.student_id','INNER');
+        $this->db->where('student_session.session_id', $this->current_session);
+        $this->db->where('students.is_active', 'yes');
+        // $query = "SELECT count(*) as `total_student` FROM `student_session` INNER JOIN students on students.id=student_session.student_id where student_session.session_id=" . $this->db->escape($this->current_session) . " and students.is_active = 'yes' ";
+        $query = $this->db->get();
         return $query->row();
     }
 

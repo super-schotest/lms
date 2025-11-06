@@ -84,13 +84,29 @@ class Notification extends Admin_Controller {
                     $staff = "Yes";
                 }
             }
+             $admin = session_get('admin');
+        $student = session_get('student');
+            if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
 
             $data = array(
                 'message' => $this->input->post('message'),
                 'title' => $this->input->post('title'),
                 'date' => date('Y-m-d', $this->customlib->datetostrtotime($this->input->post('date'))),
-                'created_by' => 'admin',
-                'created_id' => $this->customlib->getStaffID(),
+                'created_by' => $login_role[0],
+                'created_id' => $school_id,
                 'visible_student' => $student,
                 'visible_staff' => $staff,
                 'visible_parent' => $parent,
@@ -156,6 +172,22 @@ class Notification extends Admin_Controller {
                     $insert[] = array('role_id' => $to_insert_value, 'send_notification_id' => '');
                 }
             }
+            $admin = session_get('admin');
+        $student = session_get('student');
+            if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
 
 
             $data = array(
@@ -163,8 +195,8 @@ class Notification extends Admin_Controller {
                 'message' => $this->input->post('message'),
                 'title' => $this->input->post('title'),
                 'date' => date('Y-m-d', $this->customlib->datetostrtotime($this->input->post('date'))),
-                'created_by' => 'admin',
-                'created_id' => 1,
+                'created_by' => $login_role[0],
+                'created_id' => $school_id,
                 'visible_student' => $student,
                 'visible_staff' => $staff,
                 'visible_parent' => $parent,

@@ -56,7 +56,7 @@
                                                 <label for="exampleInputEmail1"><?php echo $this->lang->line('designation'); ?></label>
 
                                                 <select id="designation" name="designation" placeholder="" type="text" class="form-control" >
-                                                    <option value="select"><?php echo $this->lang->line('select') ?></option>
+                                                    <option value=""><?php echo $this->lang->line('select') ?></option>
                                                     <?php foreach ($designation as $key => $value) {
                                                         ?>
                                                         <option value="<?php echo $value["id"] ?>" <?php
@@ -73,7 +73,7 @@
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label for="exampleInputEmail1"><?php echo $this->lang->line('department'); ?></label>
-                                                <select id="department" name="department" placeholder="" type="text" class="form-control" >
+                                                <select id="" name="department" placeholder="" type="text" class="form-control" >
                                                     <option value="select"><?php echo $this->lang->line('select') ?></option>
                                                             <?php foreach ($department as $key => $value) {
                                                                 ?>

@@ -67,6 +67,15 @@ class Subject extends Admin_Controller {
                 'code' => $this->input->post('code'),
                 'type' => $this->input->post('type'),
             );
+            $login_role = array_keys(session_get('admin')['roles']);
+            if ($login_role[0] == "Teacher") {
+                $school_id = session_get('admin')['school_id'];
+                // $this->db->where('classes.school_id', $school_id);
+            } else if ($login_role[0] == "School Admin") {
+                $school_id = session_get('admin')['id'];
+                // $this->db->where('classes.school_id', $school_id);
+            }
+            $data['school_id'] = $school_id;
             $this->subject_model->add($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Subject added successfully</div>');
             redirect('admin/subject/index');
@@ -75,6 +84,14 @@ class Subject extends Admin_Controller {
 
     function _check_name_exists() {
         $data['name'] = $this->security->xss_clean($this->input->post('name'));
+            $login_role = array_keys(session_get('admin')['roles']);
+            if ($login_role[0] == "Teacher") {
+                $data['school_id'] = session_get('admin')['school_id'];
+                // $this->db->where('classes.school_id', $school_id);
+            } else if ($login_role[0] == "School Admin") {
+                $data['school_id'] = session_get('admin')['id'];
+                // $this->db->where('classes.school_id', $school_id);
+            }
         if ($this->subject_model->check_data_exists($data)) {
             $this->form_validation->set_message('_check_name_exists', 'Name already exists');
             return FALSE;
@@ -115,6 +132,16 @@ class Subject extends Admin_Controller {
                 'code' => $this->input->post('code'),
                 'type' => $this->input->post('type'),
             );
+            $login_role = array_keys(session_get('admin')['roles']);
+
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            // $this->db->where('classes.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('classes.school_id', $school_id);
+        }
+        $data['school_id'] = $school_id;
             $this->subject_model->add($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Subject updated successfully</div>');
             redirect('admin/subject/index');

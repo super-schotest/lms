@@ -25,7 +25,30 @@ class Stuattendence_model extends CI_Model {
             return $query->result_array();
         }
     }
-
+    public function get_attendance_by_class($class_id, $section_id, $date)
+    {
+        $sql = "SELECT 
+    students.firstname,students.lastname,students.admission_no,students.roll_no,
+    student_session.id as student_session_id,
+    student_attendences.attendence_type_id,
+    student_attendences.remark,
+    student_attendences.date,
+    student_attendences.month,
+    student_attendences.is_active
+FROM 
+    students
+JOIN 
+    student_session ON students.id = student_session.student_id
+LEFT JOIN 
+    student_attendences ON student_attendences.student_session_id = student_session.id 
+    AND student_attendences.date = " . $this->db->escape($date) . "
+WHERE 
+    student_session.class_id = " . $this->db->escape($class_id) . "
+    AND student_session.section_id =" . $this->db->escape($section_id) . " 
+    AND student_session.session_id = " . $this->db->escape($this->current_session) . " AND students.is_active='yes'";
+      $query = $this->db->query($sql);
+        return $query->result_array();
+    }
     public function add($data) {
         if (isset($data['id'])) {
             $this->db->where('id', $data['id']);
@@ -73,5 +96,17 @@ class Stuattendence_model extends CI_Model {
 
         return $query->result_array();
     }
+public function save_attendance($data) {
+    $this->db->where('student_session_id', $data['student_session_id']);
+    $this->db->where('date', $data['date']);
+    $query = $this->db->get('student_attendences');
 
+    if ($query->num_rows() > 0) {
+        $this->db->where('student_session_id', $data['student_session_id']);
+        $this->db->where('date', $data['date']);
+        $this->db->update('student_attendences', $data);
+    } else {
+        $this->db->insert('student_attendences', $data);
+    }
+}
 }

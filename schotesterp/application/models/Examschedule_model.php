@@ -57,6 +57,12 @@ class Examschedule_model extends CI_Model {
 
         return $query->result_array();
     }
+    public function get_all_teacher_list_subject_wise($session_id) {
+
+          $query = $this->db->query("SELECT distinct(a.teacher_id), c.class_id,b.* from teacher_subjects a ,staff b, class_sections c where a.teacher_id=b.id and a.class_section_id=c.id and a.session_id='$session_id'");
+
+        return $query->result_array();
+    }
 
     public function class_subject_list($session_id,$teacher_id,$class_id) {
 

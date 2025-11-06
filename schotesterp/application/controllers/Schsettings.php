@@ -152,7 +152,7 @@ class Schsettings extends Admin_Controller {
         $this->form_validation->set_rules('sch_currency', 'Currency', 'trim|required|xss_clean');
         $this->form_validation->set_rules('sch_date_format', 'Date Format', 'trim|required|xss_clean');
         $this->form_validation->set_rules('sch_is_rtl', 'RTL', 'trim|required|xss_clean');
-       // $this->form_validation->set_rules('theme', 'Theme', 'trim|required|xss_clean');
+       $this->form_validation->set_rules('theme', 'Theme', 'trim|required|xss_clean');
 
         if ($this->form_validation->run() == false) {
             $data = array(

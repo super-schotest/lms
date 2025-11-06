@@ -466,13 +466,16 @@ VBPS";
 
  function stafflogindetailreport() {
 
-        if (!$this->rbac->hasPrivilege('student_login_credential', 'can_view')) {
+        if (!$this->rbac->hasPrivilege('staff_attendance', 'can_view')) {
             access_denied();
         }
 
        $this->session->set_userdata('top_menu', 'HR');
         $this->session->set_userdata('sub_menu', 'admin/users/staff/logindetailreport');
 		$resultlist = $this->user_model->checkLoginstaff();
+        $data['staff_designation'] = $this->user_model->get_values_array('id','designation',array(),'staff_designation');
+        $data['department'] = $this->user_model->get_values_array('id','department_name',array(),'department');
+        $data['roles'] = $this->user_model->get_values_array('id','name',array(),'roles');
         $data["resultlist"] = $resultlist;
 		/*echo "<pre>";
 		print_r($resultlist);

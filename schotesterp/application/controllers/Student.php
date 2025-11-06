@@ -150,6 +150,8 @@ class Student extends Admin_Controller {
         if (!$this->rbac->hasPrivilege('student', 'can_view')) {
             access_denied();
         }
+        $this->session->set_userdata('top_menu', 'Student Information');
+        $this->session->set_userdata('sub_menu', 'student/search');
         $data['title'] = 'Student Details';
         $student = $this->student_model->get_with_transport_fees($id);
 		/*echo "<pre>";
@@ -183,7 +185,7 @@ class Student extends Admin_Controller {
                 $array = array();
                 $x = array();
                 $exam_id = $ex_value['exam_id'];
-                $student['id'];
+                // $student['id'];
                 $exam_subjects = $this->examschedule_model->getresultByStudentandExam($exam_id, $student['id']);
                 foreach ($exam_subjects as $key => $value) {
                     $exam_array = array();
@@ -244,7 +246,7 @@ class Student extends Admin_Controller {
         redirect('student/view/' . $student_id);
     }
 
-    function create() {
+   function create() {
         if (!$this->rbac->hasPrivilege('student', 'can_add')) {
             access_denied();
         }
@@ -271,6 +273,8 @@ class Student extends Admin_Controller {
         $data['hostelList'] = $hostelList;
         $vehroute_result = $this->vehroute_model->get();
         $data['vehroutelist'] = $vehroute_result;
+
+        // Form validation rules
         $this->form_validation->set_rules('firstname', 'First Name', 'trim|required|xss_clean');
         $this->form_validation->set_rules('guardian_is', 'Guardian', 'trim|required|xss_clean');
         $this->form_validation->set_rules('gender', 'Gender', 'trim|required|xss_clean');
@@ -283,34 +287,112 @@ class Student extends Admin_Controller {
         $this->form_validation->set_rules('admission_no', 'Admission No', 'trim|required|xss_clean|is_unique[students.admission_no]');
         $this->form_validation->set_rules('file', 'Image', 'callback_handle_upload');
         $this->form_validation->set_rules(
-                'roll_no', 'Roll No.', array('trim',
-            array('check_exists', array($this->student_model, 'valid_student_roll'))
-                )
+            'roll_no', 'Roll No.', array('trim',
+                array('check_exists', array($this->student_model, 'valid_student_roll'))
+            )
         );
 
-
         if ($this->form_validation->run() == FALSE) {
-
             $this->load->view('layout/header', $data);
             $this->load->view('student/studentCreate', $data);
             $this->load->view('layout/footer', $data);
         } else {
+            // Check if the API checkbox is checked
+            $apiCheckbox = $this->input->post('apicheckbox');
+        // $apiCheckbox =0;
+            if ($apiCheckbox == 1) { 
+                
+                // --- Start API Call Logic ---
+                $ch = curl_init();
 
+                $api_url = 'https://taskmaster.electionmaster.in/public/api/auth/add-lms-membership-users';
+              
+
+                // Map your form data to the required API data fields
+                $api_data = array(
+                    "name" => $this->input->post('firstname') . ' ' . $this->input->post('lastname'),
+                    "father_name" => $this->input->post('father_name'),
+                    "dob" => date('Y-m-d', $this->customlib->datetostrtotime($this->input->post('dob'))),
+                    "email" => $this->input->post('email'),
+                    "mobile" => $this->input->post('mobileno'),
+                    // The form uses keys like 'Male', 'Female'. The API seems to expect these strings.
+                    "gender" => $this->input->post('gender'), 
+                    "bloodgroup" => $this->input->post('blood_group'),
+                    "city" => $this->input->post('city'),
+                    "pincode" => $this->input->post('pincode'),
+                    "address" => $this->input->post('current_address'),
+                    "latitude" => null, // Placeholder as per API response
+                    "longitude" => null, // Placeholder as per API response
+                    "device_id" => null, // Placeholder as per API response
+                    "ip_address" => $this->input->ip_address() // Get the user's IP address
+                );
+                
+                // print_r($api_data);
+                // die();
+
+                // Set cURL options
+                curl_setopt($ch, CURLOPT_URL, $api_url);
+                curl_setopt($ch, CURLOPT_POST, 1);
+                curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($api_data));
+                curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+                curl_setopt($ch, CURLOPT_HTTPHEADER, array(
+                    'Content-Type: application/json'
+                    // Add authorization header if an API key is provided later
+                    // 'Authorization: Bearer ' . $api_key 
+                ));
+
+                // Execute cURL request
+                $response = curl_exec($ch);
+          
+        
+
+                // Check for cURL errors and API response
+                if (curl_errno($ch)) {
+                    $error_msg = curl_error($ch);
+                    log_message('error', 'API call failed: ' . $error_msg);
+                    $this->session->set_flashdata('msg', '<div class="alert alert-danger">API call failed: ' . $error_msg . '</div>');
+                } else {
+                    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                    if ($http_code != 200) {
+                        log_message('error', 'API returned non-200 status code: ' . $http_code . ' with response: ' . $response);
+                         $this->session->set_flashdata('msg', '<div class="alert alert-warning">API response unsuccessful. Status code: ' . $http_code . '</div>');
+                    } else {
+                        log_message('info', 'API call successful. Response: ' . $response);
+                        // Optional: process the response if needed
+                        // echo '<div class="alert alert-success">API call successful. Response: ' . $response . '</div>';
+                    }
+                }
+                
+                curl_close($ch);
+                // --- End API Call Logic ---
+                $response_object = json_decode($response);
+                // Access the membership_id and print it
+                $membership_id = $response_object->data->membership_id;
+                // print_r($membership_id);
+                // die();
+                // $data['me']
+            }
+
+            // The rest of your student creation logic remains the same
             $class_id = $this->input->post('class_id');
             $section_id = $this->input->post('section_id');
-
             $fees_discount = $this->input->post('fees_discount');
-
             $vehroute_id = $this->input->post('vehroute_id');
             $hostel_room_id = $this->input->post('hostel_room_id');
-				$previous_dues = $this->input->post('previous_dues');
-			
+            $previous_dues = $this->input->post('previous_dues');
+            
             if (empty($vehroute_id)) {
                 $vehroute_id = 0;
             }
             if (empty($hostel_room_id)) {
                 $hostel_room_id = 0;
             }
+            $login_role = array_keys(session_get('admin')['roles']);
+                                if ($login_role[0] == "Teacher") {
+                                    $school_id = session_get('admin')['school_id'];
+                                } else {
+                                    $school_id = session_get('admin')['id'];
+                                }
             $data = array(
                 'admission_no' => $this->input->post('admission_no'),
                 'roll_no' => $this->input->post('roll_no'),
@@ -359,25 +441,30 @@ class Student extends Admin_Controller {
                 'note' => $this->input->post('note'),
                 'is_active' => 'yes',
                 'measurement_date' => date('Y-m-d', $this->customlib->datetostrtotime($this->input->post('measure_date'))),
-				
-				'balance_due' => $previous_dues
+                'balance_due' => $previous_dues,
+                'school_id' => $school_id // Add this line
             );
+            if ($apiCheckbox == 1) { 
+                $data['membership_id'] = $membership_id;
+            }
+            // print_r($data);
+            // die();
             $insert_id = $this->student_model->add($data);
-			$stu_root_id_resulr =0;
-			if($vehroute_id!=0)
-			{
-			 $stu_root_id_resulr = $this->vehroute_model->getVechile_root_id($vehroute_id);
-			}
+            $stu_root_id_resulr =0;
+            if($vehroute_id!=0)
+            {
+             $stu_root_id_resulr = $this->vehroute_model->getVechile_root_id($vehroute_id);
+            }
 
             $data_new = array(
                 'student_id' => $insert_id,
                 'class_id' => $class_id,
                 'section_id' => $section_id,
                 'session_id' => $session,
-				'vehroute_id' => $vehroute_id,
-				'stu_root_id' => $stu_root_id_resulr,
+                'vehroute_id' => $vehroute_id,
+                'stu_root_id' => $stu_root_id_resulr,
                 'fees_discount' => $fees_discount,
-				'previous_dues' => $previous_dues
+                'previous_dues' => $previous_dues
             );
             $this->student_model->add_student_session($data_new);
             $user_password = $this->role->get_random_password($chars_min = 6, $chars_max = 6, $use_upper_case = false, $include_numbers = true, $include_special_chars = false);
@@ -388,6 +475,7 @@ class Student extends Admin_Controller {
                 'user_id' => $insert_id,
                 'role' => 'student'
             );
+
             $this->user_model->add($data_student_login);
             if ($sibling_id > 0) {                
                 $student_sibling = $this->student_model->get($sibling_id);
@@ -400,7 +488,7 @@ class Student extends Admin_Controller {
                 $parent_password = $this->role->get_random_password($chars_min = 6, $chars_max = 6, $use_upper_case = false, $include_numbers = true, $include_special_chars = false);
                 $temp = $insert_id;
                 $data_parent_login = array(
-                    'username' => $this->parent_login_prefix . $insert_id,					
+                    'username' => $this->parent_login_prefix . $insert_id,                  
                     'password' => $parent_password,
                     'user_id' => $insert_id,
                     'role' => 'parent',
@@ -507,8 +595,6 @@ class Student extends Admin_Controller {
                 $this->mailsmsconf->mailsms('login_credential', $parent_login_detail);
             }
 
-
-
             $this->session->set_flashdata('msg', '<div class="alert alert-success">Student added Successfully</div>');
             redirect('student/create');
         }
@@ -532,6 +618,7 @@ class Student extends Admin_Controller {
     }
 
     function handle_upload() {
+        $error='';
         if (isset($_FILES["file"]) && !empty($_FILES['file']['name'])) {
             $allowedExts = array('jpg', 'jpeg', 'png');
             $temp = explode(".", $_FILES["file"]["name"]);
@@ -627,7 +714,12 @@ class Student extends Admin_Controller {
                             } 
 							else {
 
-
+                                $login_role = array_keys(session_get('admin')['roles']);
+                                if ($login_role[0] == "Teacher") {
+                                    $student_data[$i]['school_id'] = session_get('admin')['school_id'];
+                                } else {
+                                    $student_data[$i]['school_id'] = session_get('admin')['id'];
+                                }
 
 
 
@@ -739,6 +831,8 @@ class Student extends Admin_Controller {
           if (!$this->rbac->hasPrivilege('student', 'can_edit')) {
               access_denied();
           }
+          $this->session->set_userdata('top_menu', 'Student Information');
+          $this->session->set_userdata('sub_menu', 'student/search');
 
           $data['title'] = 'Edit Student';
           $data['id'] = $id;
@@ -962,6 +1056,10 @@ class Student extends Admin_Controller {
                 $carray[] = $cvalue["id"];
             }
         }
+            $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Regional Admin") {
+            $data['school_list'] = $this->staff_model->schools_list(session_get('admin')['id']);
+        }
 
         $button = $this->input->post('search');
         if ($this->input->server('REQUEST_METHOD') == "GET") {
@@ -971,6 +1069,7 @@ class Student extends Admin_Controller {
         } else {
             $class = $this->input->post('class_id');
             $section = $this->input->post('section_id');
+            $school_id =$this->input->post('school_id');
             $search = $this->input->post('search');
             $search_text = $this->input->post('search_text');
             if (isset($search)) {
@@ -984,9 +1083,9 @@ class Student extends Admin_Controller {
                         $data['section_id'] = $this->input->post('section_id');
 
                         $data['search_text'] = $this->input->post('search_text');
-                        $resultlist = $this->student_model->searchByClassSection($class, $section);
+                        $resultlist = $this->student_model->searchByClassSection($class, $section,$school_id);
                         // echo "<pre>";
-                        // print_r($resultlist[0]);
+                        // print_r($resultlist);
                         // die();
                         $data['resultlist'] = $resultlist;
                         $title = $this->classsection_model->getDetailbyClassSection($data['class_id'], $data['section_id']);

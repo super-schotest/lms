@@ -170,18 +170,6 @@
                                                   <?php
                                               }
 
-                                              if ($this->rbac->hasPrivilege('subject', 'can_view')) {
-                                                  ?>
-                                                  <li class="<?php echo set_Submenu('timetable/chapter'); ?>"><a href="<?php echo base_url(); ?>admin/timetable/chapter_create"><i class="fa fa-angle-double-right"></i> <?php echo "Chapter"; ?></a></li>
-                                                  <?php
-                                              }
-
-                                              if ($this->rbac->hasPrivilege('subject', 'can_view')) {
-                                                  ?>
-                                                  <li class="<?php echo set_Submenu('timetable/digital_content'); ?>"><a href="<?php echo base_url(); ?>admin/timetable/digital_content"><i class="fa fa-angle-double-right"></i> <?php echo "Digital Content"; ?></a></li>
-                                                  <?php
-                                              }
-
                                               if ($this->rbac->hasPrivilege('class', 'can_view')) {
                                                   ?>
                                                   <li class="<?php echo set_Submenu('classes/index'); ?>"><a href="<?php echo base_url(); ?>classes"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('class'); ?></a></li>
@@ -464,6 +452,7 @@
 
 
 
+                         if ($this->module_lib->hasActive('certificate')) {
                                 ?>
                                 <li class="treeview <?php echo set_Topmenu('Digital Content'); ?>">
                                     <a href="#">
@@ -488,6 +477,7 @@
                                     </ul>
                                 </li>
                                 <?php
+                         }
 
                                 if (($this->rbac->hasPrivilege('exam', 'can_view') ))
 
@@ -532,8 +522,9 @@
                                                            <?php
                                                        }
 
-
-
+                            $login_role = array_keys(session_get('admin')['roles']);
+                            if($login_role[0]!=="Teacher")
+                            {
                                 if (($this->rbac->hasPrivilege('exam', 'can_view') ||
                                  $this->rbac->hasPrivilege('exam_schedule', 'can_view') ||
                                   $this->rbac->hasPrivilege('marks_register', 'can_view') ||
@@ -558,6 +549,7 @@
                                     </li>
                                     <?php
                                 }
+                            }  
 
 
 
@@ -582,7 +574,7 @@
                                             <?php
                                         }
 
-                     if ($this->rbac->hasPrivilege('staff_payroll', 'can_view')) {
+                     if ($this->rbac->hasPrivilege('staff_attendance', 'can_view')) {
                                             ?>
 
 
@@ -650,6 +642,33 @@
                                 <?php
                             }
                         }
+                        if($this->module_lib->hasActive('homework'))
+                        {
+                              if (($this->rbac->hasPrivilege('homework', 'can_view') ||   $this->rbac->hasPrivilege('homework_evaluation', 'can_view') ||
+                              $this->rbac->hasPrivilege('homework_report', 'can_view'))) {
+                                ?>
+                                  <li class = "treeview <?php echo set_Topmenu('Homework'); ?>">
+                                    <a href = "#">
+                                        <i class = "fa fa-bullhorn"></i> <span><?php echo $this->lang->line('homework');
+                                ?></span> <i class="fa fa-angle-left pull-right"></i>
+                                    </a>
+                                    <ul class="treeview-menu">
+                                        <?php
+                                        if ($this->rbac->hasPrivilege('homework', 'can_view')) {
+                                            ?>
+                                            <li class="<?php echo set_Submenu('homework/index'); ?>"><a href="<?php echo base_url(); ?>homework/index"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('homework'); ?></a></li>
+                                            <?php
+                                        }
+                                        if ($this->rbac->hasPrivilege('homework_report', 'can_view')) {
+                                            ?>
+                                            <li class="<?php echo set_Submenu('homework/evaluation_report'); ?>"><a href="<?php echo base_url(); ?>homework/evaluation_report"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('homework_report'); ?></a></li>
+                                            <?php
+                                        }
+                                           
+                                          ?>
+                                    </ul>
+                                </li>
+                       <?php } } 
                         if ($this->module_lib->hasActive('communicate')) {
                             if (($this->rbac->hasPrivilege('notice_board', 'can_view') ||
                              $this->rbac->hasPrivilege('email_sms', 'can_view') ||
@@ -759,23 +778,23 @@
                              )) {
                                 ?>
                                 <li class="treeview <?php echo set_Topmenu('Library'); ?>">
-                                    <!-- <a href="#">
+                                    <a href="#">
                                         <i class="fa fa-book"></i> <span><?php echo $this->lang->line('library'); ?> Management</span> <i class="fa fa-angle-left pull-right"></i>
-                                    </a> -->
+                                    </a>
                                     <ul class="treeview-menu">
                                         <?php if ($this->rbac->hasPrivilege('books', 'can_add')) { ?>
-                                            <li class="<?php echo set_Submenu('book/index'); ?>"><a admin/book"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('add_book'); ?></a></li>
+                                            <li class="<?php echo set_Submenu('book/index'); ?>"><a href="<?php echo base_url(); ?>admin/book"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('add_book'); ?></a></li>
                                         <?php } if ($this->rbac->hasPrivilege('books', 'can_view')) { ?>
                                             <li class="<?php echo set_Submenu('book/getall'); ?>">
-                                                <a ><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('book_list'); ?></a></li>
+                                                <a href="<?php echo base_url(); ?>admin/book/getall"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('book_list'); ?></a></li>
                                         <?php } if ($this->rbac->hasPrivilege('issue_return_student', 'can_view')) { ?>
-                                            <li class="<?php echo set_Submenu('member/index'); ?>"><a admin/member"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('issue_return'); ?></a></li>
+                                            <li class="<?php echo set_Submenu('member/index'); ?>"><a href="<?php echo base_url(); ?>admin/member"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('issue_return'); ?></a></li>
                                         <?php } ?>
                                         <?php if ($this->rbac->hasPrivilege('add_student', 'can_view')) { ?>
-                                            <li class="<?php echo set_Submenu('member/student'); ?>"><a admin/member/student"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('add_student'); ?></a></li>
+                                            <li class="<?php echo set_Submenu('member/student'); ?>"><a href="<?php echo base_url(); ?>admin/member/student"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('add_student'); ?></a></li>
                                         <?php } ?>
                                         <?php if ($this->rbac->hasPrivilege('add_staff_member', 'can_view')) { ?>
-                                            <li class="<?php echo set_Submenu('member/teacher'); ?>"><a admin/member/teacher"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('add_staff_member'); ?></a></li>
+                                            <li class="<?php echo set_Submenu('member/teacher'); ?>"><a href="<?php echo base_url(); ?>admin/member/teacher"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('add_staff_member'); ?></a></li>
                                         <?php } ?>
 
 
@@ -794,20 +813,20 @@
 
 
                                 <li class="treeview <?php echo set_Topmenu('Certificate'); ?>">
-                                    <a href="#">
+                                    <a href="">
                                         <i class="fa fa-newspaper-o"></i> <span><?php echo $this->lang->line('certificate'); ?></span> <i class="fa fa-angle-left pull-right"></i>
                                     </a>
                                     <ul class="treeview-menu">
                                         <?php
                                         if ($this->rbac->hasPrivilege('student_certificate', 'can_view')) {
                                             ?>
-                                            <li class="<?php echo set_Submenu('admin/certificate'); ?>"><a "" admin/certificate/"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('student'); ?> <?php echo $this->lang->line('certificate'); ?></a></li>
+                                            <li class="<?php echo set_Submenu('admin/certificate'); ?>"><a href="<?php echo base_url(); ?>admin/certificate"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('student'); ?> <?php echo $this->lang->line('certificate'); ?></a></li>
                                             <?php
                                         }
 
                                         if ($this->rbac->hasPrivilege('generate_certificate', 'can_view')) {
                                             ?>
-                                            <li class="<?php echo set_Submenu('admin/generatecertificate'); ?>"><a "" admin/generatecertificate/"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('generate'); ?> <?php echo $this->lang->line('certificate'); ?></a></li>
+                                            <li class="<?php echo set_Submenu('admin/generatecertificate'); ?>"><a href="<?php echo base_url(); ?>admin/generatecertificate"><i class="fa fa-angle-double-right"></i><?php echo $this->lang->line('generate'); ?> <?php echo $this->lang->line('certificate'); ?></a></li>
                                             <?php
                                         }
 
@@ -827,7 +846,7 @@
                                               <!--<li class="<?php echo set_Submenu('student/searchforidcard'); ?>"><a "" student/searchforidcard"><i class="fa fa-angle-double-right"></i> <?php echo "Print Id Card"; ?></a></li>
                                             -->
 
-                                              <li class="<?php echo set_Submenu('student/searchforcharactercertificate'); ?>"><a "" student/searchforcharactercertificate"><i class="fa fa-angle-double-right"></i> <?php echo "Print Character Cert."; ?></a></li>
+                                              <li class="<?php echo set_Submenu('student/searchforcharactercertificate'); ?>"><a href="<?php echo base_url(); ?>student/searchforcharactercertificate"><i class="fa fa-angle-double-right"></i> <?php echo "Print Character Cert."; ?></a></li>
                                         <?php } ?>
 
 
@@ -939,14 +958,81 @@
                                         <?php
                                         if ($this->rbac->hasPrivilege('general_setting', 'can_edit')) {
                                             ?>
+                                            <li class="<?php echo set_Submenu('sessions/index'); ?>"><a href="<?php echo base_url(); ?>sessions"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('session'); ?></a></li>
+                                            <?php
+                                        }
+
+                                        ?>
+                                    </ul>
+                                    <ul class="treeview-menu">
+                                        <?php
+                                        if ($this->rbac->hasPrivilege('session_setting', 'can_edit')) {
+                                            ?>
                                             <li class="<?php echo set_Submenu('schsettings/index'); ?>"><a href="<?php echo base_url(); ?>schsettings"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('general_settings'); ?></a></li>
                                             <?php
                                         }
 
                                         ?>
+                                    </ul>
+                                    <ul class="treeview-menu">
+                                        <?php
+                                        if ($this->rbac->hasPrivilege('roles', 'can_edit')) {
+                                            ?>
+                                            <li class="<?php echo set_Submenu('admin/roles'); ?>"><a href="<?php echo base_url(); ?>admin/roles"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('roles_permissions'); ?></a></li>
+                                            <?php
+                                        }
 
+                                        ?>
+                                    </ul>
+                                    <ul class="treeview-menu">
+                                        <?php
+                                        if ($this->rbac->hasPrivilege('email_setting', 'can_edit')) {
+                                            ?>
+                                            <li class="<?php echo set_Submenu('emailconfig/index'); ?>"><a href="<?php echo base_url(); ?>Emailconfig"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('email_setting'); ?></a></li>
+                                            <?php
+                                        }
 
+                                        ?>
+                                    </ul>
+                                    <ul class="treeview-menu">
+                                        <?php
+                                        if ($this->rbac->hasPrivilege('payment_methods', 'can_edit')) {
+                                            ?>
+                                            <li class="<?php echo set_Submenu('admin/paymentsettings'); ?>"><a href="<?php echo base_url(); ?>admin/paymentsettings"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('payment_methods'); ?></a></li>
+                                            <?php
+                                        }
 
+                                        ?>
+                                    </ul>
+                                    <ul class="treeview-menu">
+                                        <?php
+                                        if ($this->rbac->hasPrivilege('languages', 'can_edit')) {
+                                            ?>
+                                            <li class="<?php echo set_Submenu('admin/language'); ?>"><a href="<?php echo base_url(); ?>admin/language"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('languages'); ?></a></li>
+                                            <?php
+                                        }
+
+                                        ?>
+                                    </ul>
+                                    <ul class="treeview-menu">
+                                        <?php
+                                        if ($this->rbac->hasPrivilege('module_manage', 'can_edit')) {
+                                            ?>
+                                            <li class="<?php echo set_Submenu('admin/module'); ?>"><a href="<?php echo base_url(); ?>admin/module"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('module_manage'); ?></a></li>
+                                            <?php
+                                        }
+
+                                        ?>
+                                    </ul>
+                                    <ul class="treeview-menu">
+                                        <?php
+                                        if ($this->rbac->hasPrivilege('front_cms_setting', 'can_edit')) {
+                                            ?>
+                                            <li class="<?php echo set_Submenu('admin/frontcms'); ?>"><a href="<?php echo base_url(); ?>admin/frontcms"><i class="fa fa-angle-double-right"></i> <?php echo $this->lang->line('front_cms_setting'); ?></a></li>
+                                            <?php
+                                        }
+
+                                        ?>
                                     </ul>
                                 </li>
                                 <?php
@@ -964,3 +1050,64 @@
 			.slimScrollBar{
 				display:block;}
 			</style>
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function() {
+    // Initialize - open active menu on page load
+    $('.treeview.active').addClass('menu-open');
+    $('.treeview.active').find('.treeview-menu').show();
+    
+    // Handle menu clicks - single click to open/close
+    $('.sidebar-menu').on('click', '.treeview > a', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        var $parentLi = $(this).parent();
+        var $submenu = $parentLi.find('.treeview-menu');
+        var isActive = $parentLi.hasClass('menu-open');
+        
+        // Close all other menus
+        $('.treeview').not($parentLi).removeClass('menu-open');
+        $('.treeview-menu').not($submenu).slideUp();
+        
+        // Toggle current menu
+        if (!isActive) {
+            $parentLi.addClass('menu-open');
+            $submenu.slideDown();
+        } else {
+            $parentLi.removeClass('menu-open');
+            $submenu.slideUp();
+        }
+    });
+    
+    // Handle direct links (non-treeview items)
+    $('.sidebar-menu li:not(.treeview) > a').on('click', function(e) {
+        // Allow normal link behavior
+    });
+});
+</script>
+<style>
+/* Ensure treeview menus are hidden by default */
+.treeview-menu {
+    display: none;
+}
+
+/* Show menus when parent has menu-open class */
+.treeview.menu-open > .treeview-menu {
+    display: block;
+}
+
+/* Rotate caret when menu is open */
+.treeview.menu-open > a > .fa-angle-left {
+    transform: rotate(-90deg);
+    transition: transform 0.2s ease;
+}
+
+/* Add some visual feedback */
+.treeview > a {
+    cursor: pointer;
+}
+.treeview > a:hover {
+    background: rgba(255,255,255,0.1);
+}
+</style>

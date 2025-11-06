@@ -29,6 +29,7 @@ date_default_timezone_set('Asia/Kolkata');
 $config['base_url'] = 'https://nkcedu.com/schotesterp';
 
 
+
 /*
   |--------------------------------------------------------------------------
   | Index File

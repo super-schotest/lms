@@ -9,7 +9,7 @@ class Content extends Admin_Controller {
         parent::__construct();
     }
 
-    function index() {
+     function index() {
         // if(!$this->rbac->hasPrivilege('upload_content','can_view')){
         //        access_denied();
         //        }
@@ -72,6 +72,23 @@ class Content extends Admin_Controller {
             foreach ($content_available as $cont_avail_key => $cont_avail_value) {
                 $content_for[] = array('role' => $cont_avail_value);
             }
+              $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
 
 
             $data = array(
@@ -82,7 +99,8 @@ class Content extends Admin_Controller {
                 'cls_sec_id' => $section_id,
                 'date' => date('Y-m-d', $this->customlib->datetostrtotime($this->input->post('upload_date'))),
                 'file' => $this->input->post('file'),
-                'is_public' => $visibility
+                'is_public' => $visibility,
+                'created_by'=>$school_id
             );
 
             $insert_id = $this->content_model->add($data, $content_for);
@@ -97,6 +115,7 @@ class Content extends Admin_Controller {
             redirect('admin/content');
         }
     }
+
 
     function upload_tc() {
         // if(!$this->rbac->hasPrivilege('upload_content','can_view')){
@@ -170,6 +189,7 @@ class Content extends Admin_Controller {
             $data = array(
                 'title' => $this->input->post('content_title'),
                 'type' => $this->input->post('content_type'),
+                
                 'note' => $this->input->post('note'),
                 'class_id' => $this->input->post('class_id'),
                 'cls_sec_id' => $section_id,
@@ -253,6 +273,7 @@ class Content extends Admin_Controller {
             $data = array(
                 'title' => $this->input->post('content_title'),
                 'type' => $this->input->post('content_type'),
+               
                 'note' => $this->input->post('note'),
                 'class_id' => $classes,
                 'cls_sec_id' => $section_id,
@@ -280,7 +301,7 @@ class Content extends Admin_Controller {
             $temp = explode(".", $_FILES["file"]["name"]);
             $extension = end($temp);
             if ($_FILES["file"]["error"] > 0) {
-                $error .= "Error opening the file<br />";
+                $error = "Error opening the file<br />";
             }
             if (($_FILES["file"]["type"] != "application/pdf") && ($_FILES["file"]["type"] != "image/gif") && ($_FILES["file"]["type"] != "image/jpeg") && ($_FILES["file"]["type"] != "image/jpg") && ($_FILES["file"]["type"] != "application/vnd.openxmlformats-officedocument.wordprocessingml.document") && ($_FILES["file"]["type"] != "application/vnd.openxmlformats-officedocument.wordprocessingml.document") && ($_FILES["file"]["type"] != "image/pjpeg") && ($_FILES["file"]["type"] != "image/x-png") && ($_FILES["file"]["type"] != "application/x-rar-compressed") && ($_FILES["file"]["type"] != "application/octet-stream") && ($_FILES["file"]["type"] != "application/zip") && ($_FILES["file"]["type"] != "application/octet-stream") && ($_FILES["file"]["type"] != "image/png")) {
                 $this->form_validation->set_message('handle_upload', 'File type not allowed');

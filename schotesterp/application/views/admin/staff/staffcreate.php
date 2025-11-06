@@ -51,7 +51,7 @@
                                                 <label for="exampleInputEmail1"><?php echo $this->lang->line('designation'); ?></label>
 
                                                 <select id="designation" name="designation" placeholder="" type="text" class="form-control" >
-                                                    <option value="select"><?php echo $this->lang->line('select') ?></option>
+                                                    <option value=""><?php echo $this->lang->line('select') ?></option>
                                                     <?php foreach ($designation as $key => $value) {
                                                         ?>
                                                         <option value="<?php echo $value["id"] ?>" <?php echo set_select('designation', $value['id'], set_value('designation')); ?> ><?php echo $value["designation"] ?></option>
@@ -64,8 +64,8 @@
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label for="exampleInputEmail1"><?php echo $this->lang->line('department'); ?></label>
-                                                <select id="department" name="department" placeholder="" type="text" class="form-control" >
-                                                    <option value="select"><?php echo $this->lang->line('select') ?></option>
+                                                <select id="" name="department" placeholder="" type="text" class="form-control" >
+                                                    <option value=""><?php echo $this->lang->line('select') ?></option>
                                                     <?php foreach ($department as $key => $value) {
                                                         ?>
                                                         <option value="<?php echo $value["id"] ?>" <?php echo set_select('department', $value['id'], set_value('department')); ?>><?php echo $value["department_name"] ?></option>
@@ -153,7 +153,7 @@
                                         <div class="col-md-3">
                                             <div class="form-group">
                                                 <label for="exampleInputEmail1"><?php echo $this->lang->line('date_of_joining'); ?></label>
-                                                <input id="date_of_joining" name="date_of_joining" placeholder="" type="text" class="form-control"  value="<?php echo set_value('date_of_joining') ?>" />
+                                                <input id="date_of_joining" name="date_of_joining" placeholder="" type="date" class="form-control"  value="<?php echo set_value('date_of_joining') ?>" />
                                                 <span class="text-danger"><?php echo form_error('date_of_joining'); ?></span>
                                             </div>
                                         </div>

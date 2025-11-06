@@ -29,6 +29,19 @@ class Student_model extends CI_Model {
     }
 
     public function getStudents_for_rollno($class_id, $section_id) {
+         $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }
+          else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender,users.id as `user_tbl_id`,users.username,users.password as `user_tbl_password`,users.is_active as `user_tbl_active`')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -54,6 +67,18 @@ class Student_model extends CI_Model {
 	    $query = $this->db->query($update_roll);
     }
 public function searchBystd_id($std_id = null) {
+    $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -91,19 +116,55 @@ public function searchBystd_id($std_id = null) {
               //return  $query->row_array();
             }
 
-            public function get_student_by_class($class) {
-                    $this->db->select('*')->from('student_session');
-                    $this->db->where_in('class_id', $class);
-                    $this->db->where_in('session_id', 14);
+    public function get_student_by_class($class)
+    {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+            $school_id = $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+            $this->db->where_in('students.school_id', $school_id);
+        }
+        $this->db->select('*')->from('student_session');
+        $this->db->join('students', 'students.id = student_session.student_id');
+        $this->db->where_in('class_id', $class);
+        $this->db->where_in('session_id', 14);
 
-                    $query = $this->db->get();
-                    //return  $query->num_rows();
-                  //echo $this->db->last_query();die();
-                  return  $query->result_array();
-                }
+
+        $query = $this->db->get();
+        //return  $query->num_rows();
+        //echo $this->db->last_query();die();
+        return $query->result_array();
+    }
 
 
     public function getRecentRecord($id = null) {
+       $admin = session_get('admin');
+$student = session_get('student');
+
+if (!empty($admin) && !empty($admin['roles'])) {
+    $login_role = array_keys($admin['roles']);
+} elseif (!empty($student) && isset($student['role'])) {
+    $login_role = $student['role'];
+} else {
+    $login_role = null; // Or some sensible default
+}
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,students.category_id,    students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.father_phone,students.father_occupation,students.mother_name,students.mother_phone,students.mother_occupation,students.guardian_occupation,students.gender,students.guardian_is')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -124,12 +185,39 @@ public function searchBystd_id($std_id = null) {
         }
     }
 
-    public function get($id = null) {
+    public function get($id = null, $session_id = null) {
 		// echo "addddsd";die();
-        $this->db->select('student_session.transport_fees,student_session.previous_dues,student_session.vehroute_id,vehicle_routes.route_id,vehicle_routes.vehicle_id,transport_route.route_title,vehicles.vehicle_no,hostel_rooms.room_no,vehicles.driver_name,vehicles.driver_contact,hostel.id as `hostel_id`,hostel.hostel_name,room_types.id as `room_type_id`,room_types.room_type ,student_session.hostel_room_id,student_session.id as `student_session_id`,student_session.fees_discount,classes.id AS `class_id`,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode , students.note, students.religion, students.cast, school_houses.house_name,   students.dob ,students.current_address, students.previous_school,
-            students.guardian_is,students.parent_id,
+
+        $admin = session_get('admin');
+        $student = session_get('student');
+        if($id == null){
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
+    }
+    if($session_id != null){
+        $this->current_session = $session_id;
+    }
+        $this->db->select('student_session.transport_fees,students.id as stud_id,vehicles.vehicle_model,student_session.previous_dues,vehicles.driver_licence,transport_route.route_title,students.school_id,student_session.vehroute_id,vehicle_routes.route_id,vehicle_routes.vehicle_id,transport_route.route_title,vehicles.vehicle_no,hostel_rooms.room_no,vehicles.driver_name,vehicles.driver_contact,hostel.id as `hostel_id`,hostel.hostel_name,room_types.id as `room_type_id`,room_types.room_type ,student_session.hostel_room_id,student_session.id as `student_session_id`,student_session.fees_discount,classes.id AS `class_id`,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode , students.note, students.religion, students.cast, school_houses.house_name,   students.dob ,students.current_address, students.previous_school,
+            students.guardian_is,students.parent_id,staff.name as school_firstname,staff.surname as school_lastname,student_session.session_id,
             students.permanent_address,students.category_id,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.father_pic ,students.height ,students.weight,students.measurement_date, students.mother_pic , students.guardian_pic , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.father_phone,students.blood_group,students.school_house_id,students.father_occupation,students.mother_name,students.mother_phone,students.mother_occupation,students.guardian_occupation,students.gender,students.guardian_is,students.rte,students.guardian_email')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
+        $this->db->join('staff', 'students.school_id = staff.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
         $this->db->join('sections', 'sections.id = student_session.section_id');
         $this->db->join('hostel_rooms', 'hostel_rooms.id = students.hostel_room_id', 'left');
@@ -139,7 +227,13 @@ public function searchBystd_id($std_id = null) {
         $this->db->join('transport_route', 'vehicle_routes.route_id = transport_route.id', 'left');
         $this->db->join('vehicles', 'vehicles.id = vehicle_routes.vehicle_id', 'left');
         $this->db->join('school_houses', 'school_houses.id = students.school_house_id', 'left');
+        if($this->current_session!=null){
         $this->db->where('student_session.session_id', $this->current_session);
+        }
+        else
+        {
+          $this->db->order_by('student_session.session_id','desc');
+        }
 
 
         if ($id != null) {
@@ -158,9 +252,98 @@ public function searchBystd_id($std_id = null) {
 
     }
 
+    public function getstudentapi($id = null, $session_id = null) {
+		// echo "addddsd";die();
+
+        $admin = session_get('admin');
+        $student = session_get('student');
+        if($id == null){
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
+    }
+    if($session_id != null){
+        $this->current_session = $session_id;
+    }
+        $this->db->select('student_session.transport_fees,students.id as stud_id,vehicles.vehicle_model,student_session.previous_dues,vehicles.driver_licence,transport_route.route_title,students.school_id,student_session.vehroute_id,vehicle_routes.route_id,vehicle_routes.vehicle_id,transport_route.route_title,vehicles.vehicle_no,hostel_rooms.room_no,vehicles.driver_name,vehicles.driver_contact,hostel.id as `hostel_id`,hostel.hostel_name,room_types.id as `room_type_id`,room_types.room_type ,student_session.hostel_room_id,student_session.id as `student_session_id`,student_session.fees_discount,classes.id AS `class_id`,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode , students.note, students.religion, students.cast, school_houses.house_name,   students.dob ,students.current_address, students.previous_school,
+            students.guardian_is,students.parent_id,staff.name as school_firstname,staff.surname as school_lastname,student_session.session_id,
+            students.permanent_address,students.category_id,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.father_pic ,students.height ,students.weight,students.measurement_date, students.mother_pic , students.guardian_pic , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.father_phone,students.blood_group,students.school_house_id,students.father_occupation,students.mother_name,students.mother_phone,students.mother_occupation,students.guardian_occupation,students.gender,students.guardian_is,students.rte,students.guardian_email')->from('students');
+        $this->db->join('student_session', 'student_session.student_id = students.id');
+        $this->db->join('staff', 'students.school_id = staff.id');
+        $this->db->join('classes', 'student_session.class_id = classes.id');
+        $this->db->join('sections', 'sections.id = student_session.section_id');
+        $this->db->join('hostel_rooms', 'hostel_rooms.id = students.hostel_room_id', 'left');
+        $this->db->join('hostel', 'hostel.id = hostel_rooms.hostel_id', 'left');
+        $this->db->join('room_types', 'room_types.id = hostel_rooms.room_type_id', 'left');
+        $this->db->join('vehicle_routes', 'vehicle_routes.id = students.vehroute_id', 'left');
+        $this->db->join('transport_route', 'vehicle_routes.route_id = transport_route.id', 'left');
+        $this->db->join('vehicles', 'vehicles.id = vehicle_routes.vehicle_id', 'left');
+        $this->db->join('school_houses', 'school_houses.id = students.school_house_id', 'left');
+        if($this->current_session!=null){
+        $this->db->where('student_session.session_id', $this->current_session);
+        }
+        else
+        {
+          $this->db->order_by('student_session.session_id','desc');
+        }
+
+
+        if ($id != null) {
+            $this->db->where('students.id', $id);
+        } else {
+            $this->db->where('students.is_active', 'yes');
+            $this->db->order_by('students.id', 'desc');
+        }
+        $query = $this->db->get();
+		//echo $this->db->last_query();
+        if ($id == null) {
+            $result = $query->row_array();
+        } else {
+            $result =  $query->result_array();
+        }
+        if (!empty($result)) {
+    $latest_session_id = $result[0]['session_id']; // Because sorted DESC
+    foreach ($result as &$row) {
+        $row['session_active'] = ($row['session_id'] == $latest_session_id) ? 'yes' : 'no';
+    }
+    unset($row); // clear reference
+    return $result;
+}
+
+return $result;
+
+    }
+
 
     public function get_selected_student($id = null) {
 		// echo "addddsd";die();
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('student_session.transport_fees,student_session.previous_dues,student_session.vehroute_id,vehicle_routes.route_id,vehicle_routes.vehicle_id,transport_route.route_title,vehicles.vehicle_no,hostel_rooms.room_no,vehicles.driver_name,vehicles.driver_contact,hostel.id as `hostel_id`,hostel.hostel_name,room_types.id as `room_type_id`,room_types.room_type ,student_session.hostel_room_id,student_session.id as `student_session_id`,student_session.fees_discount,classes.id AS `class_id`,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode , students.note, students.religion, students.cast, school_houses.house_name,   students.dob ,students.current_address, students.previous_school,
             students.guardian_is,students.parent_id,
             students.permanent_address,students.category_id,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.father_pic ,students.height ,students.weight,students.measurement_date, students.mother_pic , students.guardian_pic , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.father_phone,students.blood_group,students.school_house_id,students.father_occupation,students.mother_name,students.mother_phone,students.mother_occupation,students.guardian_occupation,students.gender,students.guardian_is,students.rte,students.guardian_email')->from('students');
@@ -194,7 +377,19 @@ public function searchBystd_id($std_id = null) {
 
     }
 
-    public function search_student() {
+    public function search_student($id=null) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,students.category_id,    students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.father_phone,students.father_occupation,students.mother_name,students.mother_phone,students.mother_occupation,students.guardian_occupation')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -242,8 +437,24 @@ public function searchBystd_id($std_id = null) {
         return $query->row_array();
     }
 
-    public function searchByClassSection($class_id = null, $section_id = null) {
-        $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
+    public function searchByClassSection($class_id = null, $section_id = null,$school_id=null) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }
+        else if( $login_role[0] == "Regional Admin") {
+            if($school_id==null)
+            {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+            }
+          $this->db->where_in('students.school_id', $school_id);
+        }
+        $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.school_id,students.membership_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
         $this->db->join('sections', 'sections.id = student_session.section_id');
@@ -263,6 +474,18 @@ public function searchBystd_id($std_id = null) {
         return $query->result_array();
     }
 public function searchByClassSection_old($class_id = null, $section_id = null) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -284,6 +507,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
 
     public function searchByClassSectionCategoryGenderRte($class_id = null, $section_id = null
     , $category = null, $gender = null, $rte = null) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,students.category_id, categories.category,   students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -313,6 +548,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
 
     public function searchFullText($searchterm, $carray = null) {
         $userdata = $this->customlib->getUserData();
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         if (($userdata["role_id"] == 2) && ($userdata["class_teacher"] == "yes")) {
             if (!empty($carray)) {
 
@@ -507,8 +754,19 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     public function getMySiblings($parent_id, $student_id) {
-
-
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }
+        else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('students.*,classes.id as `class_id`,classes.class,sections.id as `section_id`,sections.section,student_session.session_id as `session_id`')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -529,6 +787,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     public function searchCurrentSessionStudents() {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -543,6 +813,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     public function searchLibraryStudent($class_id = null, $section_id = null) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,
            IFNULL(libarary_members.id,0) as `libarary_member_id`,
            IFNULL(libarary_members.library_card_no,0) as `library_card_no`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
@@ -568,6 +850,19 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     public function searchNameLike($searchterm) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }
+        else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,      students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code ,students.father_name , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.gender,students.rte,student_session.session_id')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -588,6 +883,19 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     public function searchGuardianNameLike($searchterm) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }
+        else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code ,students.father_name , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.gender,students.guardian_email,students.rte,student_session.session_id')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -610,6 +918,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     public function searchByClassSectionWithSession($class_id = null, $section_id = null, $session_id = null) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -658,6 +978,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     function searchGuardianDetails($class_id, $section_id) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
 
         $this->db->SELECT("students.admission_no,students.firstname,students.lastname,students.mobileno,students.father_phone,students.mother_phone,students.father_name,students.mother_name,students.guardian_name,students.guardian_relation,students.guardian_phone,students.id,classes.class,sections.section");
         $this->db->join("student_session", "student_session.student_id = students.id");
@@ -673,6 +1005,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     function studentAdmissionDetails($carray = null) {
 
         $userdata = $this->customlib->getUserData();
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         if (($userdata["role_id"] == 2) && ($userdata["class_teacher"] == "yes")) {
 
             if (!empty($carray)) {
@@ -792,7 +1136,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     function getdisableStudent() {
-
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,      students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code ,students.father_name , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.gender,students.rte,student_session.session_id')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -806,7 +1161,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     function disablestudentByClassSection($class, $section) {
-
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.father_name,students.rte,students.gender')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -828,6 +1194,18 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
 
     function disablestudentFullText($searchterm) {
         $userdata = $this->customlib->getUserData();
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,      students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code ,students.father_name , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.updated_at,students.gender,students.rte,student_session.session_id')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -866,13 +1244,36 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
     }
 
     public function getStudentClassSection($id) {
-
+         $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $query = $this->db->SELECT("students.firstname,students.id,students.lastname,students.image,student_session.section_id")->join("student_session", "students.id = student_session.student_id")->where("student_session.class_id", $id)->where("students.is_active", "yes")->get("students");
 
         return $query->result_array();
     }
 
     public function getStudentsByArray($array) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('students.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('students.school_id', $school_id);
+        }
         $this->db->select('classes.id AS `class_id`,student_session.id as student_session_id,students.id,classes.class,sections.id AS `section_id`,sections.section,students.id,students.admission_no , students.roll_no,students.admission_date,students.firstname,  students.lastname,students.image,    students.mobileno, students.email ,students.state ,   students.city , students.pincode ,     students.religion,     students.dob ,students.current_address,students.blood_group ,    students.permanent_address,IFNULL(students.category_id, 0) as `category_id`,IFNULL(categories.category, "") as `category`,students.adhar_no,students.samagra_id,students.bank_account_no,students.bank_name, students.ifsc_code , students.guardian_name , students.guardian_relation,students.guardian_phone,students.guardian_address,students.is_active ,students.created_at ,students.mother_name,students.updated_at,students.father_name,students.rte,students.gender,users.id as `user_tbl_id`,users.username,users.password as `user_tbl_password`,users.is_active as `user_tbl_active`')->from('students');
         $this->db->join('student_session', 'student_session.student_id = students.id');
         $this->db->join('classes', 'student_session.class_id = classes.id');
@@ -946,6 +1347,17 @@ public function searchByClassSection_old($class_id = null, $section_id = null) {
             $this->db->where('student_session.section_id', $section_id);
         }
         $this->db->order_by('classes.id');
+
+        $query = $this->db->get();
+        return $query->result_array();
+    }
+    public function get_Students_School_Session($student_id)
+    {
+        $this->db->select('students.id,staff.id,sch_settings.session_id,staff.name as school_firstname,staff.surname as school_lastname')->from('students');
+        $this->db->join('staff','staff.id=students.school_id');
+        $this->db->join('sch_settings','staff.id=sch_settings.staff_id');
+        $this->db->where('students.id',$student_id);
+
 
         $query = $this->db->get();
         return $query->result_array();

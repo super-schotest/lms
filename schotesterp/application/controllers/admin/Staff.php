@@ -17,10 +17,11 @@ class Staff extends Admin_Controller {
         $this->payroll_status = $this->config->item('payroll_status');
         $this->payment_mode = $this->config->item('payment_mode');
         $this->status = $this->config->item('status');
+        $this->sch_settings = $this->setting_model->get();
     }
 
     function index() {
-        if (!$this->rbac->hasPrivilege('staff', 'can_edit')) {
+        if (!$this->rbac->hasPrivilege('staff', 'can_view')) {
             access_denied();
         }
         $data['title'] = 'Staff Search';
@@ -35,6 +36,10 @@ class Staff extends Admin_Controller {
         $data["role_id"] = "";
 
         $search_text = $this->input->post('search_text');
+            $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Regional Admin") {
+            $data['school_list'] = $this->staff_model->schools_list(session_get('admin')['id']);
+        }
         if (isset($search)) {
             if ($search == 'search_filter') {
                 $this->form_validation->set_rules('role', 'Role', 'trim|required|xss_clean');
@@ -45,9 +50,10 @@ class Staff extends Admin_Controller {
                     $data['searchby'] = "filter";
                     $role = $this->input->post('role');
                     $data['employee_id'] = $this->input->post('empid');
+                    $data['school_id'] = $this->input->post('school_id');
                     $data["role_id"] = $role;
                     $data['search_text'] = $this->input->post('search_text');
-                    $resultlist = $this->staff_model->getEmployee($role, 1);
+                    $resultlist = $this->staff_model->getEmployee($role, 1,$data['school_id']);
                     $data['resultlist'] = $resultlist;
                 }
             } else if ($search == 'search_full') {
@@ -492,10 +498,10 @@ class Staff extends Admin_Controller {
 
 			//$date_of_joining = "0000:00:00";
 
-		  if(!empty($date_of_joining))
-		  {
-			$date_of_joining  =date('Y-m-d', $this->customlib->datetostrtotime($date_of_joining));
-		  }
+		//   if(!empty($date_of_joining))
+		//   {
+		// 	$date_of_joining  =$date_of_joining;
+		//   }
 		   if(empty($date_of_joining))
 		  {
 			$date_of_joining = "0000:00:00";
@@ -509,12 +515,21 @@ class Staff extends Admin_Controller {
 		  {
 			$date_of_leaving = "0000:00:00";
 		  }
-
-
-
-
-
-
+            $login_role = array_keys(session_get('admin')['roles']);
+            if ($login_role[0] == "School Admin") {
+                $ro_id = session_get('admin')['ro_id'];
+                $school_id = session_get('admin')['id'];
+            } else if ($login_role[0] == "Regional Admin") {
+                $ro_id = session_get('admin')['id'];
+                $school_id = session_get('admin')['id'];
+            } else if ($login_role[0] == "Teacher") {
+                $ro_id = session_get('admin')['ro_id'];
+                $school_id = session_get('admin')['school_id'];
+            } else {
+                $ro_id = session_get('admin')['id'];
+                $school_id = session_get('admin')['id'];
+            }
+            
             $password = $this->role->get_random_password($chars_min = 6, $chars_max = 6, $use_upper_case = false, $include_numbers = true, $include_special_chars = false);
             $data_insert = array(
                 'password' => $this->enc_lib->passHashEnc($password),
@@ -528,7 +543,7 @@ class Staff extends Admin_Controller {
                 'contact_no' => $contact_no,
                 'emergency_contact_no' => $emergency_no,
                 'email' => $email,
-                'dob' => date('Y-m-d', $this->customlib->datetostrtotime($dob)),
+                'dob' =>$dob,
                 'marital_status' => $marital_status,
                 'date_of_joining' => $date_of_joining,
                 'date_of_leaving' => $date_of_leaving,
@@ -557,7 +572,9 @@ class Staff extends Admin_Controller {
 				'da' => $da,
                 'hra' => $hra,
                 'epf' => $epf,
-                'is_active' => 1
+                'is_active' => 1,
+                'ro_id'     => $ro_id,
+                'school_id' => $school_id
             );
             $leave_type = $this->input->post('leave_type');
             $leave_array = array();
@@ -574,7 +591,17 @@ class Staff extends Admin_Controller {
             $role_array = array('role_id' => $this->input->post('role'), 'staff_id' => 0);
             $insert_id = $this->staff_model->batchInsert($data_insert, $role_array, $leave_array);
             $staff_id = $insert_id;
-
+            $session_id = $this->sch_settings[0]['session_id'];
+            $sch_setting=array(
+                'staff_id'=>$staff_id,
+                'name'=>$name,
+                'email'=>$email,
+                'phone'=>$contact_no,
+                'address'=>$permanent_address,
+                'session_id'=>$session_id,
+                'lang_id' => session_get('admin')['language']['lang_id']
+            );
+            $sch_setting_id=$this->setting_model->add($sch_setting);
             if (isset($_FILES["file"]) && !empty($_FILES['file']['name'])) {
                 $fileInfo = pathinfo($_FILES["file"]["name"]);
                 $img_name = $insert_id . '.' . $fileInfo['extension'];

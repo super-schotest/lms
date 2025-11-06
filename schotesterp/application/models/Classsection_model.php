@@ -94,6 +94,19 @@ class Classsection_model extends CI_Model {
         } else {
             $this->db->order_by('classes.id', 'DESC');
         }
+        $login_role = array_keys(session_get('admin')['roles']);
+
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('classes.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('classes.school_id', $school_id);
+        } else if ($login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+            $school_ids = $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+            $this->db->where_in('classes.school_id', $school_ids);
+        }
 
         $query = $this->db->get();
         if ($id != null) {

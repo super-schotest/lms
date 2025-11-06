@@ -131,6 +131,8 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                             } else {
 
                                 foreach ($resultlist  as $key => $student ) {
+                                    $designation_id=0;
+                                    $department_id=0;
                                     ?>
                                     <tr >
                                         <td><input class="first" id="<?php echo $student->id; ?>"  name="option1[]" type="checkbox" value="<?php echo $student->id; ?>"></td>
@@ -141,19 +143,27 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
 
                                         </td>
                                           <td><?php
-                                            if (isset($student->role_name)) {
-                                                echo $student->role_name;
+                                            if (isset($student->role_id)) {
+                                                echo $roles[$student->role_id];
                                             }
                                             ?></td>
 
                                         <td><?php
-                                            if (isset($student->department_name)) {
-                                                echo $student->department_name;
-                                            }
+                                            if ($student->department !== '' && $student->department !== 'select') {
+    $department_id = $student->department;
+    if (isset($department[$department_id])) {
+        echo $department[$department_id];
+    } else {
+        echo '-';
+    }
+} else {
+    echo '-';
+}
                                             ?></td>
                                         <td><?php
-                                            if (isset($student->designation_name)) {
-                                                echo $student->designation_name;
+                                            if ($student->designation!=='') {
+                                                $designation_id=$student->designation;
+                                                echo $staff_designation[$designation_id];
                                             }
                                             ?></td>
 

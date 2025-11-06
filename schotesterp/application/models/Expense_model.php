@@ -22,6 +22,8 @@ class Expense_model extends CI_Model {
             $this->db->join('expense_head', 'expenses.exp_head_id = expense_head.id');
 
             $this->db->like('expenses.name', $text);
+            $this->db->or_like('expenses.amount', $text);
+            $this->db->or_like('expenses.invoice_no', $text);
             $query = $this->db->get();
             return $query->result_array();
         } else {

@@ -39,6 +39,12 @@ class Module_model extends CI_Model {
             return $query->result();
         }
     }
+    public function hasModule($module_shortcode)
+    {
+        $query = $this->db->where('short_code', $module_shortcode)->get("permission_group");
+        $count = $query->num_rows();
+        return $count;
+    }
 
 }
 

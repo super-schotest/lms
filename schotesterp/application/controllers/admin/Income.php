@@ -125,6 +125,7 @@ class Income extends Admin_Controller {
 
     function handle_upload() {
         if (isset($_FILES["file"]) && !empty($_FILES['file']['name'])) {
+            $error='';
             $allowedExts = array('jpg', 'jpeg', 'png');
             $temp = explode(".", $_FILES["file"]["name"]);
             $extension = end($temp);

@@ -8,6 +8,30 @@ class Staff_model extends CI_Model {
 
     public function get($id = null) {
 
+    $admin = session_get('admin');
+        $student = session_get('student');
+
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($id == null) {
+            if ($login_role[0] == "Teacher") {
+                $school_id = session_get('admin')['school_id'];
+                $this->db->where('staff.school_id', $school_id);
+            } else if ($login_role[0] == "School Admin") {
+                $school_id = session_get('admin')['id'];
+                $ro_id = session_get('admin')['ro_id'];
+                $this->db->where('staff.school_id', $school_id);
+                $this->db->or_where('staff.ro_id', $ro_id);
+            } else if ($login_role[0] == "Regional Admin") {
+                $ro_id = session_get('admin')['id'];
+                $this->db->where('staff.ro_id', $ro_id);
+            }
+        }
         $this->db->select('staff.*,roles.name as user_type,roles.id as role_id')->from('staff')->join("staff_roles", "staff_roles.staff_id = staff.id", "left")->join("roles", "staff_roles.role_id = roles.id", "left");
 
 
@@ -28,6 +52,17 @@ class Staff_model extends CI_Model {
 
     public function getAll($id = null, $is_active = null) {
 
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('staff.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('staff.school_id', $school_id);
+        }else if ($login_role[0] == "Regional Admin") {
+                $ro_id = session_get('admin')['id'];
+                $this->db->where('staff.ro_id', $ro_id);
+        }
         $this->db->select("staff.*,staff_designation.designation,department.department_name as department, roles.id as role_id, roles.name as role");
         $this->db->from('staff');
         $this->db->join('staff_designation', "staff_designation.id = staff.designation", "left");
@@ -276,7 +311,25 @@ class Staff_model extends CI_Model {
     }
 
     public function getStaffRole($id = null) {
-
+         $login_role = array_keys(session_get('admin')['roles']);
+          $current_role_id = session_get('admin')['roles'][$login_role[0]];
+            if ($login_role[0] == "Regional Admin") {             
+                 $this->db->where('roles.id<>', 7);
+                 $this->db->where('roles.id<>', $current_role_id);
+            }
+            else if($login_role[0] == "School Admin")
+            {
+                 $this->db->where('roles.id<>', 7);
+                 $this->db->where('roles.id<>', $current_role_id);
+                 $this->db->where('roles.name<>', 'Regional Admin');
+            }
+            else if($login_role[0] !== "Super Admin")
+            {
+                $this->db->where('roles.id<>', 7);
+                 $this->db->where('roles.id<>', $current_role_id);
+                 $this->db->where('roles.name<>', 'Regional Admin');
+                 $this->db->where('roles.name<>', 'School Admin');
+            }
         $this->db->select('roles.id,roles.name as type')->from('roles');
         if ($id != null) {
             $this->db->where('id', $id);
@@ -320,8 +373,42 @@ class Staff_model extends CI_Model {
         return $query->result_array();
     }
 
-    function getEmployee($role, $active = 1) {
+    function getEmployee($role, $active = 1,$school_id=null){
+        $admin = session_get('admin');
+        $student = session_get('student');
 
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('staff.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('staff.school_id', $school_id);
+        } else if ($login_role == "student") {
+            if (is_array($student) && isset($student['school_id'])) {
+                $school_id = $student['school_id'];
+            } else {
+                $school_id = 0; // Or some sensible default
+            }
+            $this->db->where('staff.school_id', $school_id);
+        }
+        else if ($login_role[0] == "Regional Admin") {
+            if($school_id==null)
+            {
+                $ro_id = session_get('admin')['id'];
+                $this->db->where('staff.ro_id', $ro_id);
+            }
+            else
+            {
+                $this->db->where('staff.school_id', $school_id);
+            }
+        }
         $query = $this->db->select("staff.*,staff_designation.designation,department.department_name as department,roles.name as user_type")->join('staff_designation', "staff_designation.id = staff.designation", "left")->join('staff_roles', "staff_roles.staff_id = staff.id", "left")->join('roles', "roles.id = staff_roles.role_id", "left")->join('department', "department.id = staff.department", "left")->where("staff.is_active", $active)->where("roles.name", $role)->get("staff");
 
         return $query->result_array();
@@ -380,10 +467,27 @@ class Staff_model extends CI_Model {
         return $query->row_array();
     }
 
-    public function searchFullText($searchterm, $active) {
+    public function searchFullText($searchterm, $active)
+    {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] !== "Teacher") {
+            if ($login_role[0] == "Regional Admin") {
+                $ro_id = session_get('admin')['id'];
+                $query = $this->db->query("SELECT `staff`.*, `staff_designation`.`designation` as `designation`, `department`.`department_name` as `department`,`roles`.`name` as user_type  FROM `staff` LEFT JOIN `staff_designation` ON `staff_designation`.`id` = `staff`.`designation` LEFT JOIN `staff_roles` ON `staff_roles`.`staff_id` = `staff`.`id` LEFT JOIN `roles` ON `staff_roles`.`role_id` = `roles`.`id` LEFT JOIN `department` ON `department`.`id` = `staff`.`department` WHERE  `staff`.`is_active` = '$active' and `staff`.`ro_id`='$ro_id' and (`staff`.`name` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`surname` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`employee_id` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`local_address` LIKE '%$searchterm%' ESCAPE '!'  OR `staff`.`contact_no` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`email` LIKE '%$searchterm%' ESCAPE '!')");
+            } else if ($login_role[0] == "School Admin") {
+                $school_id = session_get('admin')['id'];
+                $query = $this->db->query("SELECT `staff`.*, `staff_designation`.`designation` as `designation`, `department`.`department_name` as `department`,`roles`.`name` as user_type  FROM `staff` LEFT JOIN `staff_designation` ON `staff_designation`.`id` = `staff`.`designation` LEFT JOIN `staff_roles` ON `staff_roles`.`staff_id` = `staff`.`id` LEFT JOIN `roles` ON `staff_roles`.`role_id` = `roles`.`id` LEFT JOIN `department` ON `department`.`id` = `staff`.`department` WHERE  `staff`.`is_active` = '$active' and  `staff`.`school_id`='$school_id' and (`staff`.`name` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`surname` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`employee_id` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`local_address` LIKE '%$searchterm%' ESCAPE '!'  OR `staff`.`contact_no` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`email` LIKE '%$searchterm%' ESCAPE '!')");
 
-        $query = $this->db->query("SELECT `staff`.*, `staff_designation`.`designation` as `designation`, `department`.`department_name` as `department`,`roles`.`name` as user_type  FROM `staff` LEFT JOIN `staff_designation` ON `staff_designation`.`id` = `staff`.`designation` LEFT JOIN `staff_roles` ON `staff_roles`.`staff_id` = `staff`.`id` LEFT JOIN `roles` ON `staff_roles`.`role_id` = `roles`.`id` LEFT JOIN `department` ON `department`.`id` = `staff`.`department` WHERE  `staff`.`is_active` = '$active' and (`staff`.`name` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`surname` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`employee_id` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`local_address` LIKE '%$searchterm%' ESCAPE '!'  OR `staff`.`contact_no` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`email` LIKE '%$searchterm%' ESCAPE '!')");
+            } else {
+                $query = $this->db->query("SELECT `staff`.*, `staff_designation`.`designation` as `designation`, `department`.`department_name` as `department`,`roles`.`name` as user_type  FROM `staff` LEFT JOIN `staff_designation` ON `staff_designation`.`id` = `staff`.`designation` LEFT JOIN `staff_roles` ON `staff_roles`.`staff_id` = `staff`.`id` LEFT JOIN `roles` ON `staff_roles`.`role_id` = `roles`.`id` LEFT JOIN `department` ON `department`.`id` = `staff`.`department` WHERE  `staff`.`is_active` = '$active' and (`staff`.`name` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`surname` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`employee_id` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`local_address` LIKE '%$searchterm%' ESCAPE '!'  OR `staff`.`contact_no` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`email` LIKE '%$searchterm%' ESCAPE '!')");
+            }
+        } else {
+            $id = session_get('admin')['id'];
+            $staff = $this->getAll($id);
+            $employee_id = $staff['employee_id'];
+            $query = $this->db->query("SELECT `staff`.*, `staff_designation`.`designation` as `designation`, `department`.`department_name` as `department`,`roles`.`name` as user_type  FROM `staff` LEFT JOIN `staff_designation` ON `staff_designation`.`id` = `staff`.`designation` LEFT JOIN `staff_roles` ON `staff_roles`.`staff_id` = `staff`.`id` LEFT JOIN `roles` ON `staff_roles`.`role_id` = `roles`.`id` LEFT JOIN `department` ON `department`.`id` = `staff`.`department` WHERE  `staff`.`is_active` = '$active' and `staff`.`employee_id`='$employee_id' and (`staff`.`name` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`surname` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`employee_id` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`local_address` LIKE '%$searchterm%' ESCAPE '!'  OR `staff`.`contact_no` LIKE '%$searchterm%' ESCAPE '!' OR `staff`.`email` LIKE '%$searchterm%' ESCAPE '!')");
 
+        }
         return $query->result_array();
     }
 
@@ -495,6 +599,22 @@ class Staff_model extends CI_Model {
         }
         return false;
     }
+        public function checkStaffLogin($data) {
+
+
+        $record = $this->getByEmail($data['email']);
+        if ($record) {
+            $pass_verify = $this->enc_lib->passHashDyc($data['password'], $record->password);
+            if ($pass_verify) {
+                $roles = $this->staffroles_model->getStaffRoles($record->id);
+               
+                $record->roles = array($roles[0]->name => $roles[0]->role_id);
+
+                return $record;
+            }
+        }
+        return false;
+    }
 
     function getStaffbyrole($id) {
 
@@ -505,14 +625,68 @@ class Staff_model extends CI_Model {
         $this->db->join("roles", "staff_roles.role_id = roles.id", "left");
         $this->db->where("staff_roles.role_id", $id);
         $this->db->where("staff.is_active", "1");
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('staff.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('staff.school_id', $school_id);
+        }else if ($login_role[0] == "Regional Admin") {
+                $ro_id = session_get('admin')['id'];
+                $this->db->where('staff.ro_id', $ro_id);
+        }
         $this->db->from('staff');
 		$this->db->order_by("staff.name", "asc");
         $query = $this->db->get();
 
         return $query->result_array();
     }
+    public function getSchoolbyRegionalOffice($id = null)
+    {
+        $this->db->select('staff.id');
+        $this->db->join("staff_roles", "staff_roles.staff_id = staff.id", "left");
+        $this->db->join("roles", "staff_roles.role_id = roles.id", "left");
+        $this->db->where("roles.name", 'School Admin');
+        $this->db->where("staff.is_active", "1");
+        $this->db->where("staff.ro_id", $id);
+        $this->db->from('staff');
+        $query = $this->db->get();
+        $resultArray = $query->result_array();
+        $staffIdArray = array_column($resultArray, 'id');
+        // pre('$staffIdArray');
+        if (empty($staffIdArray)) {
+            $staffIdArray = array('0');
+        }
+        return $staffIdArray;
+    }
+      public function schools_list($id = null)
+    {
+        $this->db->select('staff.*');
+        $this->db->join("staff_roles", "staff_roles.staff_id = staff.id", "left");
+        $this->db->join("roles", "staff_roles.role_id = roles.id", "left");
+        $this->db->where("roles.name", 'School Admin');
+        $this->db->where("staff.is_active", "1");
+
+        $this->db->where("staff.ro_id", $id);
+        $this->db->from('staff');
+        $query = $this->db->get();
+        return $query->result_array();
+    }
+
 
     public function searchNameLike($searchterm) {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            $this->db->where('staff.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('staff.school_id', $school_id);
+        } else if ($login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+            $this->db->where('staff.ro_id', $ro_id);
+        }
         $this->db->select('staff.*')->from('staff');
         $this->db->group_start();
         $this->db->like('staff.name', $searchterm);

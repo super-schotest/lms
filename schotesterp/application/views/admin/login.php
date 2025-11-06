@@ -64,7 +64,7 @@ if(empty($notice)){
                                     <form action="<?php echo site_url('site/login') ?>" method="post">
                                         <?php echo $this->customlib->getCSRF(); ?>
                                         <div class="form-group">
-                                            <input type="text" name="username" placeholder="<?php echo $this->lang->line('username'); ?>" value="superadmin@gmail.com" class="form-username form-control" id="form-username">
+                                            <input type="text" name="username" placeholder="<?php echo $this->lang->line('username');?>" value="superadmin@gmail.com" class="form-username form-control" id="form-username">
                                             <span class="text-danger"><?php echo form_error('username'); ?></span>
                                         </div>
                                         <div class="form-group">

@@ -52,19 +52,19 @@
                                 <tbody>
                                     <tr>
                                         <td><strong><?php echo $this->lang->line('school_name'); ?></strong></td>
-                                        <td class="mailbox-name"> <?php echo $settinglist[0]['name'] ?></td>
+                                        <td class="mailbox-name"> <?php echo session_get('admin')['school_name']; ?></td>
                                     </tr>
                                     <tr>
                                         <td><strong><?php echo $this->lang->line('address'); ?></strong></td>
-                                        <td class="mailbox-name"> <?php echo $settinglist[0]['address'] ?></td>
+                                        <td class="mailbox-name"> <?php echo session_get('admin')['address']; ?></td>
                                     </tr>
                                     <tr>
                                         <td><strong><?php echo $this->lang->line('phone'); ?></strong></td>
-                                        <td class="mailbox-name"> <?php echo $settinglist[0]['phone'] ?></td>
+                                        <td class="mailbox-name"> <?php echo session_get('admin')['contact_no']; ?></td>
                                     </tr>
                                     <tr>
                                         <td><strong><?php echo $this->lang->line('email'); ?></strong></td>
-                                        <td class="mailbox-name"> <?php echo $settinglist[0]['email'] ?></td>
+                                        <td class="mailbox-name"> <?php echo session_get('admin')['email'] ?></td>
                                     </tr>
                                     <tr>
                                         <td><strong><?php echo $this->lang->line('school_code'); ?></strong></td>
@@ -73,7 +73,8 @@
                                     <tr>
                                         <td><strong><?php echo $this->lang->line('session'); ?></strong></td>
                                         <td class="mailbox-name">
-                                            <?php echo $settinglist[0]['current_session']['session']; ?></td>
+                                            <?php  $session = array_combine(array_column($sessionlist,'id'),array_column($sessionlist,'session'));
+                                            echo $session[session_get('admin')['current_session_id']]; ?></td>
                                     </tr>
                                     <!-- <tr>
                                         <td><strong><?php echo $this->lang->line('session_start_month'); ?></strong></td>
@@ -483,17 +484,17 @@
             dataType: "json",
             success: function (result) {
                 $('input[name="sch_id"]').val(result.id);
-                $('input[name="sch_name"]').val(result.name);
+                $('input[name="sch_name"]').val('<?php echo session_get('admin')['school_name']; ?>');
                 $('input[name="sch_dise_code"]').val(result.dise_code);
-                $('input[name="sch_phone"]').val(result.phone);
-                $('input[name="sch_email"]').val(result.email);
+                $('input[name="sch_phone"]').val('<?php echo session_get('admin')['contact_no']; ?>');
+                $('input[name="sch_email"]').val('<?php echo session_get('admin')['email']; ?>');
                 $('input[name="fee_due_days"]').val(result.fee_due_days);
                 $('input[name="sch_currency_symbol"]').val(result.currency_symbol);
-                $('textarea[name="sch_address"]').text(result.address);
+                $('textarea[name="sch_address"]').text('<?php echo session_get('admin')['address']; ?>');
                 $("input[name=sch_is_rtl][value=" + result.is_rtl + "]").attr('checked', 'checked');
                 $("input[name=class_teacher][value=" + result.class_teacher + "]").attr('checked', 'checked');
                 $("input[name=theme][value='" + result.theme + "']").attr('checked', 'checked');
-                $('select[name="sch_session_id"] option[value="' + result.session_id + '"]').attr("selected", "selected");
+                $('select[name="sch_session_id"] option[value="' + '<?php echo session_get('admin')['current_session_id']; ?>' + '"]').attr("selected", "selected");
                 $('select[name="sch_start_month"] option[value="' + result.start_month + '"]').attr("selected", "selected");
                 $('select[name="sch_lang_id"] option[value="' + result.lang_id + '"]').attr("selected", "selected");
                 $('select[name="sch_timezone"] option[value="' + result.timezone + '"]').attr("selected", "selected");

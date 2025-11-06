@@ -26,9 +26,27 @@ class Feetype extends Admin_Controller {
         if ($this->form_validation->run() == FALSE) {
             
         } else {
+            $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'name' => $this->input->post('name'),
                 'description' => $this->input->post('description'),
+                'school_id'=> $school_id
             );
             $this->feetype_model->add($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">FeesGroup added successfully</div>');
@@ -66,10 +84,28 @@ class Feetype extends Admin_Controller {
             $this->load->view('admin/feetype/feegroupEdit', $data);
             $this->load->view('layout/footer', $data);
         } else {
+            $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'id' => $id,
                 'name' => $this->input->post('name'),
                 'description' => $this->input->post('description'),
+                'school_id' => $school_id
             );
             $this->feetype_model->add($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Feetype updated successfully</div>');

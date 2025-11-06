@@ -32,6 +32,20 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                 <div class="row">
                                     <form role="form" action="<?php echo site_url('admin/staff') ?>" method="post" class="">
                                         <?php echo $this->customlib->getCSRF(); ?>
+                                        <?php if ((isset($school_list) && is_array($school_list))) { ?>
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                <label for="school_id"><?php echo $this->lang->line('school'); ?></label><small class="req"> *</small>
+                                                    <select name="school_id" id="school_id" class="form-control">
+                                                        <option value=""><?php echo $this->lang->line('select'); ?> </option>
+                                                        <?php foreach ($school_list as $key => $value) { ?>
+                                                            <option value="<?php print_r($value['id']); ?>" <?php if (set_value('school_id') == $value['id']) { ?>selected="" <?php } ?>><?php print_r($value['name'] . ' ' . $value['surname']); ?></option>
+                                                        <?php } ?>
+                                                    </select>
+                                                    <span class="text-danger" id="school_id"></span>
+                                                </div>
+                                            </div>
+                                        <?php } ?>
                                         <div class="col-sm-12">
                                             <div class="form-group"> 
                                                 <label><?php echo $this->lang->line("role"); ?></label><small class="req"> *</small>

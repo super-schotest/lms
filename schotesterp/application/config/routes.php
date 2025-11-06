@@ -68,4 +68,9 @@ $route['page/(:any)'] = 'welcome/page/$1';
 $route['read/(:any)'] = 'welcome/read/$1';
 $route['frontend'] = 'welcome';
 
+$route['api/test'] = 'api/User_login_api/test';
+$route['api/login'] = 'api/User_login_api/login';
+$route['api/teacherlogin'] = 'api/Teacher_login_api/login';
+$route['api/dashboard'] = 'api/User_login_api/dashboard'; // This route is for the dashboard method in User_login_api
+
 

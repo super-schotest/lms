@@ -25,6 +25,21 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                 <div class="row">
                                     <form role="form" action="<?php echo site_url('student/search') ?>" method="post" class="">
                                         <?php echo $this->customlib->getCSRF(); ?>
+                                           <?php echo $this->customlib->getCSRF(); ?>
+                                           <?php if ((isset($school_list) && is_array($school_list))) { ?>
+                                            <div class="col-sm-12">
+                                                <div class="form-group">
+                                                <label for="school_id"><?php echo $this->lang->line('school'); ?></label><small class="req"> *</small>
+                                                    <select name="school_id" id="school_id" class="form-control">
+                                                        <option value=""><?php echo $this->lang->line('select'); ?> </option>
+                                                        <?php foreach ($school_list as $key => $value) { ?>
+                                                            <option value="<?php print_r($value['id']); ?>" <?php if (set_value('school_id') == $value['id']) { ?>selected="" <?php } ?>><?php print_r($value['name'] . ' ' . $value['surname']); ?></option>
+                                                        <?php } ?>
+                                                    </select>
+                                                    <span class="text-danger" id="school_id"></span>
+                                                </div>
+                                            </div>
+                                        <?php } ?>
                                         <div class="col-sm-6">
                                             <div class="form-group"> 
                                                 <label><?php echo $this->lang->line('class'); ?></label> <small class="req"> *</small> 
@@ -97,7 +112,8 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                         <tr>
                                             <th><?php echo $this->lang->line('admission_no'); ?></th>
                                             <th><?php echo $this->lang->line('student_name'); ?></th>
-                                            <th><?php echo $this->lang->line('class'); ?></th>
+                                            <th><?php echo $this->lang->line('membership_id'); ?></th>
+                                            <th><?php echo $this->lang->line('class'); ?></th> 
                                             <th><?php echo $this->lang->line('father_name'); ?></th>
                                             <th><?php echo $this->lang->line('date_of_birth'); ?></th>
                                             <th><?php echo $this->lang->line('gender'); ?></th>
@@ -110,10 +126,13 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                     <tbody>
                                         <?php
                                         if (empty($resultlist)) {
+                                              
                                             ?>
                                                             <!-- <tr>
                                                                 <td colspan="12" class="text-danger text-center"><?php echo $this->lang->line('no_record_found'); ?></td>
                                                             </tr> -->
+
+                                                         
                                             <?php
                                         } else {
                                             $count = 1;
@@ -125,9 +144,14 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                                         <a href="<?php echo base_url(); ?>student/view/<?php echo $student['id']; ?>"><?php echo $student['firstname'] . " " . $student['lastname']; ?>
                                                         </a>
                                                     </td>
+                                                    <td><?php echo $student['membership_id']; ?></td>
+                                                    <!-- <?php 
+                                                    // print_r($student['membership_id']);
+                                                    // die();
+                                                    ?> -->
                                                     <td><?php echo $student['class'] . "(" . $student['section'] . ")" ?></td>
                                                     <td><?php echo $student['father_name']; ?></td>
-                                                    <td><?php  if($student["dob"] != null){ echo date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($student['dob'])) ; }?></td>
+                                                    <td><?php  if($student["dob"] != null){ echo date('d-m-Y', strtotime($student["dob"])); }?></td>
                                                     <td><?php echo $student['gender']; ?></td>
                                                     <td><?php echo $student['category']; ?></td>
                                                     <td><?php echo $student['mobileno']; ?></td>
@@ -191,7 +215,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                                                 <strong><b><?php echo $this->lang->line('class'); ?>: </b><?php echo $student['class'] . "(" . $student['section'] . ")" ?></strong><br>
                                                                 <b><?php echo $this->lang->line('admission_no'); ?>: </b><?php echo $student['admission_no'] ?><br/>
                                                                 <b><?php echo $this->lang->line('date_of_birth'); ?>:
-                                                                    <?php echo date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($student['dob'])); ?><br>
+                                                                    <?php echo date('d-m-Y', strtotime($student["dob"])); ?><br>
                                                                     <b><?php echo $this->lang->line('gender'); ?>:&nbsp;</b><?php echo $student['gender'] ?><br>
                                                                     </address>
                                                                     </div>

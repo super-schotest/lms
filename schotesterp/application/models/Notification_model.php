@@ -27,6 +27,27 @@ class Notification_model extends CI_Model {
 
             $sql .= "where send_notification.id =" . $id;
         }
+         $admin = session_get('admin');
+        $student = session_get('student');
+       
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $sql .= "where send_notification.created_id =" . $school_id;
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+           $sql .= "where send_notification.created_id =" . $school_id;
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+           $sql .= " WHERE send_notification.created_id IN (" . implode(',', $school_id) . ")";
+        } 
 
         $query = $this->db->query($sql);
         if ($id != null) {
@@ -100,7 +121,7 @@ LEFT JOIN read_notification ON send_notification.id = read_notification.notifica
      * @param $data
      */
     public function add($data) {
-        if (isset($data['id'])) {
+        if (isset($data['id'] )) {
             $this->db->where('id', $data['id']);
             $this->db->update('send_notification', $data);
         } else {
@@ -110,11 +131,13 @@ LEFT JOIN read_notification ON send_notification.id = read_notification.notifica
     }
 
     public function insertBatch($data, $staff_roles, $delete_array = array()) {
-
+// print_r($data);
+// die();
         $this->db->trans_start();
         $this->db->trans_strict(FALSE);
 
-        if (isset($data['id'])) {
+      
+        if (isset($data['id'])) { // Check if ID exists and is not empty for update
             $insert_id = $data['id'];
             $this->db->where('id', $data['id']);
             $this->db->update('send_notification', $data);

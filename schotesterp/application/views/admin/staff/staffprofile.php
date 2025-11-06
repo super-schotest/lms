@@ -128,7 +128,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                             <li class="list-group-item listnoback">
                                 <b><?php echo $this->lang->line('date_of_joining'); ?></b> <a class="pull-right text-aqua"><?php
                                     if (!empty($staff["date_of_joining"])) {
-                                        echo date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($staff['date_of_joining']));
+                                        echo date('d-m-Y', strtotime($staff["date_of_joining"]));
                                     }
                                     ?></a>
                             </li>
@@ -136,7 +136,7 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
                                 <li class="list-group-item listnoback">
                                     <b><?php echo $this->lang->line('date_of_leaving'); ?></b> <a class="pull-right text-aqua"><?php
     if ($staff["date_of_leaving"] != '0000-00-00') {
-        echo date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($staff['date_of_leaving']));
+        echo date('d-m-Y', strtotime($staff["date_of_leaving"]));
     } else {
         echo "";
     }
@@ -212,7 +212,7 @@ if ($staff["is_active"] == 1) {
                                                 <td><?php echo $this->lang->line('date_of_birth'); ?></td>
                                                 <td><?php
                                                     if (!empty($staff["dob"])) {
-                                                        echo date($this->customlib->getSchoolDateFormat(), $this->customlib->dateyyyymmddTodateformat($staff['dob']));
+                                                        echo date('d-m-Y', strtotime($staff["dob"]));
                                                     }
 ?></td>
                                             </tr>

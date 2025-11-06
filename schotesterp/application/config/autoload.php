@@ -99,7 +99,7 @@ $autoload['helper'] = array('url', 'file', 'menu', 'security');
   | config files.  Otherwise, leave it blank.
   |
  */
-$autoload['config'] = array();
+$autoload['config'] = array('app_config');
 
 /*
   | -------------------------------------------------------------------

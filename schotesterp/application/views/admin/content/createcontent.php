@@ -32,6 +32,31 @@
                                     <input autofocus="" id="content_title" name="content_title" placeholder="" type="text" class="form-control"  value="<?php echo set_value('content_title'); ?>" />
                                     <span class="text-danger"><?php echo form_error('content_title'); ?></span>
                                 </div>
+                                       <!-- ???  -->
+                                 <div class="form-group">
+                                    <label for="exampleInputEmail1"><?php echo $this->lang->line('subject'); ?></label><small class="req"> *</small>
+
+                                    <select  id="subject_id" name="subject_id" class="form-control" >
+                                        <option value=""><?php echo $this->lang->line('select'); ?></option>
+                                        <?php
+                                        foreach ($subject as $subj) {
+                                            //    print_r($type);
+                                            //    die();
+                                            ?>
+                                        <option value="<?php echo $subj['id']; ?>" <?php if (set_value('subject_id') == $subj['id']) echo "selected='selected'"; ?>>
+                                                <?php echo $subj['name']; ?>
+                                        </option>
+                                            <?php
+                                         
+                                        }
+                                        
+                                        ?>
+                                                                            
+                                    </select>
+                                    <span class="text-danger"><?php echo form_error('subject'); ?></span>
+                                </div>
+
+                                <!-- ???  -->
 
                                 <div class="form-group">
                                     <label for="exampleInputEmail1"><?php echo $this->lang->line('content_type'); ?></label><small class="req"> *</small>
@@ -188,6 +213,8 @@
                                         <th><?php echo $this->lang->line('available_for'); ?></th>
                                         <th><?php echo $this->lang->line('class'); ?></th>
                                         <th class="text-right"><?php echo $this->lang->line('action'); ?>
+                                        
+
                                         </th>
                                     </tr>
                                 </thead>
@@ -241,6 +268,15 @@
                                                 <a href="<?php echo base_url(); ?>admin/content/download/<?php echo $data['file'] ?>"class="btn btn-default btn-xs"  data-toggle="tooltip" title="<?php echo $this->lang->line('download'); ?>">
                                                     <i class="fa fa-download"></i>
                                                 </a>
+                                                <!-- ????? -->
+                                                 <?php
+                                                if ($this->rbac->hasPrivilege('upload_content', 'can_edit')) {
+                                                    ?>
+                                                <a href="<?php echo base_url(); ?>admin/content/edit/<?php echo $data['record'] ?>"class="btn btn-default btn-xs"  data-toggle="tooltip" title="<?php echo $this->lang->line('edit'); ?>">
+                                                    <i class="fa fa-edit"></i>
+                                                </a>
+                                                    <?php } ?>
+                                                <!-- ????? -->
                                                 <?php
                                                 if ($this->rbac->hasPrivilege('upload_content', 'can_delete')) {
                                                     ?>

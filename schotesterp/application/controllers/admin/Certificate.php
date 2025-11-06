@@ -77,6 +77,23 @@ class Certificate extends Admin_Controller {
                 $enableimg = 0;
                 $imgHeight = 0;
             }
+            $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'certificate_name' => $this->input->post('certificate_name'),
                 'certificate_text' => $this->input->post('certificate_text'),
@@ -95,6 +112,7 @@ class Certificate extends Admin_Controller {
                 'content_width' => $this->input->post('content_width'),
                 'enable_student_image' => $enableimg,
                 'enable_image_height' => $imgHeight,
+                'school_id' => $school_id
             );
             $this->certificate_model->addcertificate($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Certificate added successfully</div>');
@@ -199,6 +217,24 @@ class Certificate extends Admin_Controller {
                     'enable_image_height' => $imgHeight,
                 );
             }
+            $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
+        $data['school_id'] = $school_id;
             $this->certificate_model->addcertificate($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Certificate updated successfully</div>');
             redirect('admin/certificate/edit/' . $this->input->post('id'));

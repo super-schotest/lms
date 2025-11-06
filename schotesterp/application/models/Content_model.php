@@ -33,9 +33,26 @@ class Content_model extends CI_Model {
             return $query->result_array();
         }
     }
+public function teacherFileUpload($staff_id, $session_id, $school_id){
+ $this->db->select("subjects.id as subject_id, subjects.name as subject_name, 
+                   classes.id as class_id, classes.class as class_name,
+                   sections.id as section_id, sections.section as section_name");
+$this->db->from("teacher_subjects");
+$this->db->join("subjects", "subjects.id = teacher_subjects.subject_id");
+$this->db->join("class_sections", "class_sections.id = teacher_subjects.class_section_id");
+$this->db->join("classes", "classes.id = class_sections.class_id");
+$this->db->join("sections", "sections.id = class_sections.section_id"); // ✅ Add this join
 
+$this->db->where("teacher_subjects.teacher_id", $staff_id);
+$this->db->where("teacher_subjects.session_id", $session_id);
+$this->db->where("subjects.school_id", $school_id);
+
+    $query = $this->db->get();
+
+    return $query->result_array();
+}
     public function getContentByRole($id = null, $role = null) {
-        $query = "SELECT contents.*,(select GROUP_CONCAT(role) FROM content_for WHERE content_id=contents.id) as role,class_sections.id as `class_section_id`,classes.class,sections.section  FROM `content_for`  INNER JOIN contents on contents.id=content_for.content_id left JOIN class_sections on class_sections.id=contents.cls_sec_id left join classes on classes.id=class_sections.class_id LEFT JOIN sections on sections.id=class_sections.section_id WHERE (role='student' and created_by='" . $id . "' ) or (created_by=0 and role='" . $role . "')  GROUP by contents.id";
+        $query = "SELECT contents.*,(select GROUP_CONCAT(role) FROM content_for WHERE content_id=contents.id) as role,class_sections.id as `class_section_id`,classes.class,sections.section  FROM `content_for`  INNER JOIN contents on contents.id=content_for.content_id left JOIN class_sections on class_sections.id=contents.cls_sec_id left join classes on classes.id=class_sections.class_id LEFT JOIN sections on sections.id=class_sections.section_id WHERE (role='student' and created_by='" . $id . "' ) or (created_by=0 and role='" . $role . "')  GROUP by contents.created_by";
         $query = $this->db->query($query);
         return $query->result_array();
     }
@@ -46,6 +63,27 @@ class Content_model extends CI_Model {
     }
 
     public function getListByCategory($category) {
+         $admin = session_get('admin');
+        $student = session_get('student');
+      
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('contents.created_by', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('contents.created_by', $school_id);
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('contents.created_by', $school_id);
+        }
         $this->db->select('contents.*,classes.class')->from('contents');
         $this->db->join('classes', 'contents.class_id = classes.id', 'left outer');
         $this->db->where('contents.type', $category);
@@ -98,6 +136,7 @@ class Content_model extends CI_Model {
             $this->db->update('contents', $data);
         } else {
             $this->db->insert('contents', $data);
+
             $insert_id = $this->db->insert_id();
             if (isset($content_role) && !empty($content_role)) {
                 $total_rec = count($content_role);
@@ -110,4 +149,26 @@ class Content_model extends CI_Model {
         }
     }
 
+ public function getContentData($class_id, $content_type, $school_id, $subject_id = null)
+    {
+        $this->db->select('*');
+        $this->db->from('contents');
+        $this->db->where('class_id', $class_id);
+        $this->db->where('type', $content_type);
+        $this->db->where('created_by', $school_id);
+        if( $subject_id != null){
+            $this->db->where('subject_id', $subject_id);
+        }
+  
+
+        // ✅ FIX THIS LINE to match your DB
+        // Remove or use a valid column
+        // $this->db->where('is-active', 'due'); // ❌ wrong
+
+        // Example if your DB has `is_active`
+        // $this->db->where('is_active', 1);
+
+        $query = $this->db->get();
+        return $query->result_array();
+    }
 }

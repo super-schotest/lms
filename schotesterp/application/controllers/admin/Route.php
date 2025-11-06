@@ -36,9 +36,27 @@ class Route extends Admin_Controller {
             $this->load->view('admin/route/createroute', $data);
             $this->load->view('layout/footer');
         } else {
+        $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'route_title' => $this->input->post('route_title'),
                 'no_of_vehicle' => $this->input->post('no_of_vehicle'),
+                'school_id' => $school_id,
                 'fare' => $this->input->post('fare')
             );
             $this->route_model->add($data);
@@ -63,10 +81,28 @@ class Route extends Admin_Controller {
             $this->load->view('admin/route/editroute', $data);
             $this->load->view('layout/footer');
         } else {
+        $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'id' => $this->input->post('id'),
                 'route_title' => $this->input->post('route_title'),
                 'no_of_vehicle' => $this->input->post('no_of_vehicle'),
+                'school_id' => $school_id,
                 'fare' => $this->input->post('fare')
             );
             $this->route_model->add($data);

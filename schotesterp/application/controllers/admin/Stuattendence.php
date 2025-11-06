@@ -51,7 +51,7 @@ class Stuattendence extends Admin_Controller {
             $class = $this->input->post('class_id');
             $section = $this->input->post('section_id');
             $date = $this->input->post('date');
-            $student_list = $this->stuattendence_model->get();
+            $student_list = $this->stuattendence_model->get_attendance_by_class($class,$section,$date);
             $data['studentlist'] = $student_list;
             $data['class_id'] = $class;
             $data['section_id'] = $section;

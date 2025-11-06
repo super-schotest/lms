@@ -255,7 +255,23 @@ class Feemaster extends Admin_Controller {
 			 {
 				$is_backdues=$this->input->post('is_backduse'); 
 			 }
-			 
+			 $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
 			  $newDate = preg_replace("/(\d+)\D+(\d+)\D+(\d+)/","$3-$2-$1",$date);
 			   $insert_array = array(
 			   'id'=>$this->input->post('fsid'),
@@ -265,7 +281,8 @@ class Feemaster extends Admin_Controller {
 			   'fine' => $this->input->post('fine'),
 			   'session_id' => $this->setting_model->getCurrentSession(),
 			   'is_transport' => $is_transport,
-			   'is_backduse' => $is_backdues					
+			   'is_backduse' => $is_backdues,
+               'school_id' => $school_id					
             );
 			
             $feegroup_result = $this->feesessiongroup_model->add_feesetup($insert_array);

@@ -54,6 +54,23 @@ class Book extends Admin_Controller {
             $this->load->view('admin/book/createbook', $data);
             $this->load->view('layout/footer');
         } else {
+             $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'book_title' => $this->input->post('book_title'),
                 'book_no' => $this->input->post('book_no'),
@@ -64,6 +81,7 @@ class Book extends Admin_Controller {
                 'author' => $this->input->post('author'),
                 'qty' => $this->input->post('qty'),
                 'perunitcost' => $this->input->post('perunitcost'),
+                'school_id'   => $school_id,
                 'postdate' => date('Y-m-d', $this->customlib->datetostrtotime($this->input->post('postdate'))),
                 'description' => $this->input->post('description')
             );
@@ -90,6 +108,23 @@ class Book extends Admin_Controller {
             $this->load->view('admin/book/editbook', $data);
             $this->load->view('layout/footer');
         } else {
+            $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'id' => $this->input->post('id'),
                 'book_title' => $this->input->post('book_title'),
@@ -100,6 +135,7 @@ class Book extends Admin_Controller {
                 'publish' => $this->input->post('publish'),
                 'author' => $this->input->post('author'),
                 'qty' => $this->input->post('qty'),
+                'school_id'   => $school_id,
                 'perunitcost' => $this->input->post('perunitcost'),
                 'postdate' => date('Y-m-d', $this->customlib->datetostrtotime($this->input->post('postdate'))),
                 'description' => $this->input->post('description')

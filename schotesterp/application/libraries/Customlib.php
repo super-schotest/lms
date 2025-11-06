@@ -503,7 +503,7 @@ class Customlib {
     function getAppName() {
         $admin = $this->CI->session->userdata('admin');
         if ($admin) {
-            return $admin['sch_name'];
+            return $admin['school_name'];
         } else if ($this->CI->session->userdata('student')) {
             $student = $this->CI->session->userdata('student');
             return $student['sch_name'];
@@ -534,31 +534,60 @@ class Customlib {
         return $appVersion;
     }
 
-    function datetostrtotime($date) {
-        $format = $this->getSchoolDateFormat();
-
-        if ($format == 'd-m-Y')
-            list($day, $month, $year) = explode('-', $date);
-        if ($format == 'd/m/Y')
-            list($day, $month, $year) = explode('/', $date);
-        if ($format == 'd-M-Y')
-            list($day, $month, $year) = explode('-', $date);
-        if ($format == 'd.m.Y')
-            list($day, $month, $year) = explode('.', $date);
-        if ($format == 'm-d-Y')
-            list($month, $day, $year) = explode('-', $date);
-        if ($format == 'm/d/Y')
-            list($month, $day, $year) = explode('/', $date);
-        if ($format == 'm.d.Y')
-            list($month, $day, $year) = explode('.', $date);
-        $date = $year . "-" . $month . "-" . $day;
-        return strtotime($date);
+   function datetostrtotime($date) {
+    if (empty($date)) {
+        return false; // Prevents errors when date is empty
     }
 
-    function dateyyyymmddTodateformat($date) {
+    $format = $this->getSchoolDateFormat();
+    $day = $month = $year = null; // Initialize variables to avoid "undefined" errors
+
+    switch ($format) {
+        case 'd-m-Y':
+        case 'd-M-Y':
+            list($day, $month, $year) = explode('-', $date);
+            break;
+
+        case 'd/m/Y':
+            list($day, $month, $year) = explode('/', $date);
+            break;
+
+        case 'd.m.Y':
+            list($day, $month, $year) = explode('.', $date);
+            break;
+
+        case 'm-d-Y':
+            list($month, $day, $year) = explode('-', $date);
+            break;
+
+        case 'm/d/Y':
+            list($month, $day, $year) = explode('/', $date);
+            break;
+
+        case 'm.d.Y':
+            list($month, $day, $year) = explode('.', $date);
+            break;
+
+        default:
+            return false; // Format not recognized
+    }
+
+    // Check we got valid numbers
+    if (!is_numeric($day) || !is_numeric($month) || !is_numeric($year)) {
+        return false;
+    }
+
+    $date = sprintf('%04d-%02d-%02d', $year, $month, $day);
+    return strtotime($date);
+}
+
+
+    public function dateyyyymmddTodateformat($date) {
 
         $format = $this->getSchoolDateFormat();
-
+        $year='';
+        $month='';
+        $day='';
         if ($format == 'd-m-Y')
             list($month, $day, $year) = explode('-', $date);
         if ($format == 'd/m/Y')

@@ -52,6 +52,31 @@ class Paymentsettings extends Admin_Controller {
             echo json_encode(array('st' => 1, 'msg' => $data));
         }
     }
+    public function razorpay() {
+        $this->form_validation->set_error_delimiters('', '');
+        $this->form_validation->set_rules('razorpay_id', 'razorpay_id', 'trim|required|xss_clean');
+        $this->form_validation->set_rules('api_secret_key', 'api_secret_key', 'trim|required|xss_clean');
+        // $this->form_validation->set_rules('signature', 'Signature', 'trim|required|xss_clean');
+
+        if ($this->form_validation->run()) {
+            $data = array(
+                'payment_type' => 'razorpay',
+                'api_username' => $this->input->post('razorpay_id'),
+                'api_secret_key' => $this->input->post('api_secret_key'),
+            );
+            $this->paymentsetting_model->add($data);
+            echo json_encode(array('st' => 0, 'msg' => "Record updated successfully"));
+        } else {
+
+            $data = array(
+                'paypal_username' => form_error('paypal_username'),
+                'paypal_password' => form_error('paypal_password'),
+                'paypal_signature' => form_error('paypal_signature'),
+            );
+
+            echo json_encode(array('st' => 1, 'msg' => $data));
+        }
+    }
 
     public function stripe() {
 

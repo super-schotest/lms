@@ -16,6 +16,9 @@
                     </div>
                     <form action="<?php echo site_url('admin/timetable/create') ?>" method="post" accept-charset="utf-8">
                         <div class="box-body">
+                             <?php if ($this->session->flashdata('msg')) { ?>
+                                <?php echo $this->session->flashdata('msg') ?>
+                            <?php } ?>
                             <?php echo $this->customlib->getCSRF(); ?>
                             <div class="row">
                                 <div class="col-md-4">                                   

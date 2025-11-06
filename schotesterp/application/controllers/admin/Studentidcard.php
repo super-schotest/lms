@@ -83,6 +83,23 @@ class studentidcard extends Admin_Controller {
             if ($this->input->post('is_active_blood_group') == 1) {
                 $bloodgroup = $this->input->post('is_active_blood_group');
             }
+            $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'title' => $this->input->post('title'),
                 'school_name' => $this->input->post('school_name'),
@@ -98,6 +115,7 @@ class studentidcard extends Admin_Controller {
                 'enable_dob' => $dob,
                 'enable_blood_group' => $bloodgroup,
                 'status' => 1,
+                'school_id' => $school_id
             );
             $insert_id = $this->Student_id_card_model->addidcard($data);
 
@@ -290,6 +308,23 @@ class studentidcard extends Admin_Controller {
             } else {
                 $sign_image = $this->input->post('old_sign_image');
             }
+             $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
 
             $data = array(
                 'id' => $this->input->post('id'),
@@ -310,6 +345,7 @@ class studentidcard extends Admin_Controller {
                 'enable_dob' => $dob,
                 'enable_blood_group' => $bloodgroup,
                 'status' => 1,
+                'school_id' =>$school_id
             );
 
             $this->Student_id_card_model->addidcard($data);

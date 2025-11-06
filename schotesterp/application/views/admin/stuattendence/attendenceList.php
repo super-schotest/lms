@@ -144,7 +144,7 @@
                                             <?php echo $this->lang->line('attendance'); ?>
                                             <?php echo $this->lang->line('date'); ?>
                                         </label>  <!-- Note :  Change id= "dateffff"  to id= "date" if you want to enable calander -->
-                                <!-- Note :  Change id= "datef"  to date if you want to enable calander -->   <input id="dateffff" name="date" placeholder="" type="text" class="form-control"  value="<?php echo set_value('date', date($this->customlib->getSchoolDateFormat())); ?>" readonly="readonly"/>
+                                <!-- Note :  Change id= "datef"  to date if you want to enable calander -->   <input id="dateffff" name="date" placeholder="" type="text" class="form-control"  value="<?php echo set_value('date', date($this->customlib->getSchoolDateFormat())); ?>"/>
                                         <span class="text-danger"><?php echo form_error('date'); ?></span>
                                     </div>
                                 </div>

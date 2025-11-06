@@ -273,7 +273,7 @@ foreach ($teacherlist as $teacher) {
         $('.save_button').hide();
     }
 
-    $(document).on('click', '#btnRemove', function () {
+    $(document).on('click', '#notremove', function () {
         $(this).parents('.form-group').remove();
     });
 </script>

@@ -32,6 +32,27 @@ class Feegroup_model extends CI_Model {
         
 		
 		 $query = "SELECT a.* , b.type , c.category FROM feesetup a ,  feetype b, feecategory c WHERE a.fee_type=b.id and a.fee_category=c.id and a.session_id='".$session_id."'";
+          $admin = session_get('admin');
+        $student = session_get('student');
+       
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $query .= " AND b.school_id =" . $school_id;
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+           $query .= " AND b.school_id =" . $school_id;
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+           $query .= " AND b.school_id IN (" . implode(',', $school_id) . ")";
+        } 
 
         $query = $this->db->query($query);
         return $query->result_array();
@@ -52,6 +73,27 @@ class Feegroup_model extends CI_Model {
         
 		
 		 $query = "select a.*,b.class as class_name, c.section as section_name,d.type from  fee_config a,classes b,sections c, feetype d WHERE a.class=b.id and a.section=c.id and a.fee_type=d.id and a.session_id='".$session_id."'";
+         $admin = session_get('admin');
+        $student = session_get('student');
+       
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $query .= " AND d.school_id =" . $school_id;
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+           $query .= " AND d.school_id =" . $school_id;
+        } else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+           $query .= " AND d.school_id IN (" . implode(',', $school_id) . ")";
+        } 
 
         $query = $this->db->query($query);
         return $query->result_array();

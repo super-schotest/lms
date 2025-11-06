@@ -48,7 +48,21 @@ class Timetable_model extends CI_Model {
         $query = $this->db->get_where('timetables', $data);
         return $query->result_array();
     }
+ public function getTimetablesBySubjectIds($teacherSubjectIds) {
+        // If no subject IDs are provided, return an empty array to prevent an empty WHERE IN clause.
+        if (empty($teacherSubjectIds)) {
+            return [];
+        }
 
+        // Use where_in to fetch all records where 'teacher_subject_id' is in the provided list.
+        $this->db->where_in('teacher_subject_id', $teacherSubjectIds);
+
+        // Execute the query on the 'timetables' table.
+        $query = $this->db->get('timetables');
+
+        // Return the results as an array of associative arrays.
+        return $query->result_array();
+    }
 	//=======================old erp module=========================
 	//=======================old erp module=========================
 	//=======================old erp module=========================

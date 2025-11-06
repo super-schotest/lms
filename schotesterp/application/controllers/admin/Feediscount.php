@@ -31,10 +31,28 @@ class Feediscount extends Admin_Controller {
             $this->load->view('admin/feediscount/feediscountList', $data);
             $this->load->view('layout/footer', $data);
         } else {
+        $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'name' => $this->input->post('name'),
                 'code' => $this->input->post('code'),
-                'amount' => $this->input->post('amount')
+                'amount' => $this->input->post('amount'),
+                'school_id' => $school_id
             );
             $this->feediscount_model->add($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success">Fees Discount added succesfully</div>');
@@ -89,10 +107,28 @@ class Feediscount extends Admin_Controller {
             $this->load->view('admin/feediscount/feediscountEdit', $data);
             $this->load->view('layout/footer', $data);
         } else {
+        $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'id' => $id,
                 'name' => $this->input->post('name'),
-                'code' => $this->input->post('code')
+                'code' => $this->input->post('code'),
+                'school_id' => $school_id
             );
             $this->feediscount_model->add($data);
             $this->session->set_flashdata('msg', '<div class="alert alert-success">Fees Discount updated succesfully</div>');

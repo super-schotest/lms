@@ -38,13 +38,15 @@ class User_model extends CI_Model {
         }
     }
 
-    public function checkLogin($data) {
-        $this->db->select('id, username, password,role,is_active');
+     public function checkLogin($data) {
+        $this->db->select('id, username, password,role,is_active , user_id');
         $this->db->from('users');
         $this->db->where('username', $data['username']);
         $this->db->where('password', ($data['password']));
         $this->db->limit(1);
         $query = $this->db->get();
+        // print_r($this->db->last_query());
+        // die();
 
         if ($query->num_rows() == 1) {
             return $query->result();
@@ -65,14 +67,36 @@ class User_model extends CI_Model {
             return false;
         }
     }
-	
-	 public function checkLoginstaff() {
 
-        $sql = "SELECT a.*,b.designation as designation_name , c.department_name, d. name as role_name from staff a, staff_designation b , department c , roles d , staff_roles e WHERE a.designation=b.id and a.department=c.id and a.id=e.staff_id and d.id=e.role_id and  a.is_active=1 ";
-
-        $query = $this->db->query($sql);
-        return $query->result();
+    public function checkLoginstaff()
+    {
+        $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] !== "Teacher") {
+                $this->db->select('staff.*,staff_roles.role_id');
+            if($login_role[0] == "Regional Admin") {
+                $ro_id = session_get('admin')['id'];
+                $this->db->where('staff.ro_id', $ro_id);
+            }
+            else if ($login_role[0] == "School Admin") {
+                $school_id = session_get('admin')['id'];
+                $this->db->where('staff.school_id', $school_id);
+            }
         
+        $this->db->from('staff');
+        $this->db->join('staff_roles', 'staff_roles.staff_id = staff.id');
+        $this->db->where('staff.is_active', '1');
+        $query = $this->db->get();
+            // $sql = "SELECT a.*,b.designation as designation_name , c.department_name, d. name as role_name from staff a, staff_designation b , department c , roles d , staff_roles e WHERE a.designation=b.id and a.department=c.id and a.id=e.staff_id and d.id=e.role_id and  a.is_active=1 ";
+        } else {
+            $id = session_get('admin')['id'];
+            $staff = $this->staff_model->getAll($id);
+            $employee_id = $staff['employee_id'];
+            $sql = "SELECT a.*,b.designation as designation_name , c.department_name, d. name as role_name from staff a, staff_designation b , department c , roles d , staff_roles e WHERE a.designation=b.id and a.department=c.id and a.id=e.staff_id and d.id=e.role_id and  a.is_active=1 and a.employee_id = '$employee_id' ";
+        
+        $query = $this->db->query($sql);
+        }
+        return $query->result();
+
     }
 
     public function read_user_information($users_id) {
@@ -383,6 +407,40 @@ class User_model extends CI_Model {
         $sql = "SELECT users.* FROM `users` join students on students.parent_id = users.id WHERE students.id = " . $student_id;
         $query = $this->db->query($sql);
         return $query->row_array();
+    }
+    public function get_values_array($index = '', $field = '', $filter = array(), $table_name, $orderby = '', $distinct = false, $or_where = array(), $multi_field = false, $groupby = '')
+    {
+        if (empty($index)) {
+            $index = $this->_primary_key;
+        }
+        $this->db->select("$index, $field"); //select only only required colums instead of whole table
+        $this->db->where($filter);
+        $this->db->or_where($or_where);
+        if (!empty($groupby)) {
+            $this->db->group_by($groupby);
+        }
+        if (!empty($orderby)) {
+            if (strtolower(explode(" ", $orderby)[1]) == 'random') {
+                $this->db->order_by(explode(" ", $orderby)[0], "RANDOM");
+            } else {
+                $this->db->order_by($orderby);
+            }
+        } else {
+            $this->db->order_by($index, 'ASC');
+        }
+        if ($distinct == true) {
+            $this->db->distinct();
+        }//for order_by
+        $data = array();
+
+        if ($multi_field == true)
+            $data = $this->db->get($table_name)->result_array();
+        else
+            foreach ($this->db->get($table_name)->result_array() as $row) {
+                $data[$row[$index]] = $row[$field];
+            }
+
+        return $data;
     }
 
 }

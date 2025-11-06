@@ -59,23 +59,26 @@
                                 </div>
 
                                 <div class="form-group">
-                                    <label for="exampleInputEmail1"><?php echo $this->lang->line('class_teacher'); ?></label><small class="req"> *</small>
+    <label for="exampleInputEmail1">
+        <?php echo $this->lang->line('class_teacher'); ?>
+    </label>
+    <small class="req"> *</small>
 
+    <?php foreach ($teacherlist as $tvalue): ?>
+        <div class="radio">
+            <label>
+                <input type="radio" name="teacher" value="<?php echo $tvalue['id']; ?>" 
+                       <?php echo set_radio('teacher', $tvalue['id']); ?>>
+                <?php echo $tvalue['name'] . " " . $tvalue['surname'] . " (" . $tvalue['employee_id'] . ")"; ?>
+            </label>
+        </div>
+    <?php endforeach; ?>
 
-                                    <?php
-                                    foreach ($teacherlist as $tvalue) {
-                                        ?>
-                                        <div class="checkbox">
-                                            <label>
-                                                <input type="checkbox" name="teachers[]" value="<?php echo $tvalue['id'] ?>" <?php echo set_checkbox('teachers[]', $tvalue['id']); ?> ><?php echo $tvalue['name'] . " " . $tvalue['surname'] . " (" . $tvalue['employee_id'] . ")"; ?>
-                                            </label>
-                                        </div>
-                                        <?php
-                                    }
-                                    ?>
+    <span class="text-danger">
+        <?php echo form_error('teacher'); ?>
+    </span>
+</div>
 
-                                    <span class="text-danger"><?php echo form_error('teachers[]'); ?></span>
-                                </div>
 
                             </div><!-- /.box-body -->
 

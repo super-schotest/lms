@@ -38,19 +38,22 @@ class Staffattendance extends Admin_Controller {
         $this->session->set_userdata('sub_menu', 'admin/staffattendance');
         $data['title'] = 'Staff Attendance List';
         $data['title_list'] = 'Staff Attendance List';
-        $user_type = $this->staff_model->getStaffRole();
+        $user_type = $this->role_model->get();
 
         $data['classlist'] = $user_type;
         $data['class_id'] = "";
         $data['section_id'] = "";
         $data['date'] = "";
         $user_type_id = $this->input->post('user_id');
+        // print_r($user_type_id);
+        // die();
+        $data['user_type_id'] = $user_type_id;
         $data["user_type_id"] = $user_type_id;
 
         if (!(isset($user_type_id))) {
 
           if(strtotime($current_time) < strtotime($time_9) ) {
-            $this->session->set_flashdata('msg', '<div class="alert alert-danger text-left">Admin can update attendance after 9:00 AM </div>');
+            // $this->session->set_flashdata('msg', '<div class="alert alert-danger text-left">Admin can update attendance after 9:00 AM </div>');
 
           }
 
@@ -60,7 +63,7 @@ class Staffattendance extends Admin_Controller {
         } else {
 
 
-          if(strtotime($current_time) < strtotime($time_9) ) {
+          if(strtotime($current_time) < strtotime($time_9) && 1 == 2 ) {
           redirect('admin/staffattendance/index');
 
           }
@@ -73,6 +76,8 @@ class Staffattendance extends Admin_Controller {
             $user_type = $this->input->post('user_id');
             $date = $this->input->post('date');
             $user_list = $this->staffattendancemodel->get();
+            // print_r($user_list);
+            // die();
           //   echo "<pre>";  print_r($user_list);die();
             $data['userlist'] = $user_list;
             $data['class_id'] = $user_list;

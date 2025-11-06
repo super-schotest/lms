@@ -22,6 +22,8 @@ class Income_model extends CI_Model {
             $this->db->join('income_head', 'income.inc_head_id = income_head.id');
 
             $this->db->like('income.name', $text);
+            $this->db->or_like('income.amount', $text);
+            $this->db->or_like('income.invoice_no', $text);
             $query = $this->db->get();
             return $query->result_array();
         } else {

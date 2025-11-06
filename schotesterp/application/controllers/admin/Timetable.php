@@ -243,7 +243,8 @@ class Timetable extends Admin_Controller {
                     );
                     $this->timetable_model->add($data);
                 }
-                redirect('admin/timetable');
+                 $this->session->set_flashdata('msg', '<div class="alert alert-success">Time Table added Successfully</div>');
+                redirect('admin/timetable/create');
             }
             $this->load->view('layout/header', $data);
             $this->load->view('admin/timetable/timetableCreate', $data);
@@ -400,6 +401,7 @@ class Timetable extends Admin_Controller {
          $data['chapter_list'] = $chapterresult;
         // $data['chapter_list'] = array();
                  $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Chapter Added Successfully</div>');
+                 redirect('admin/timetable/chapter_create');
                  $this->load->view('layout/header', $data);
                  $this->load->view('class/chapter_create', $data);
                  $this->load->view('layout/footer', $data);
@@ -482,6 +484,7 @@ class Timetable extends Admin_Controller {
 
                       $data['content_list'] = $content_list;
                       $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Content Added Successfully</div>');
+                      redirect('admin/timetable/digital_content');
                       $this->load->view('layout/header', $data);
                       $this->load->view('class/digital_content', $data);
                       $this->load->view('layout/footer', $data);

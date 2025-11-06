@@ -11,6 +11,18 @@ class Section_model extends CI_Model {
 
     public function get($id = null) {
         $this->db->select()->from('sections');
+         $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('sections.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('sections.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('sections.school_id', $school_id);
+        }
         if ($id != null) {
             $this->db->where('id', $id);
         } else {
@@ -34,6 +46,18 @@ class Section_model extends CI_Model {
         $this->db->from('class_sections');
         $this->db->join('sections', 'sections.id = class_sections.section_id');
         $this->db->where('class_sections.class_id', $classid);
+            $login_role = array_keys(session_get('admin')['roles']);
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        $this->db->where('sections.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            $this->db->where('sections.school_id', $school_id);
+        }else if( $login_role[0] == "Regional Admin") {
+            $ro_id = session_get('admin')['id'];
+          $school_id=  $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+          $this->db->where_in('sections.school_id', $school_id);
+        }
         $this->db->order_by('class_sections.id');
         $query = $this->db->get();
         return $query->result_array();

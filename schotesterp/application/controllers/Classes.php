@@ -33,6 +33,21 @@ class Classes extends Admin_Controller {
             $class_array = array(
                 'class' => $this->input->post('class')
             );
+            $login_role = array_keys(session_get('admin')['roles']);
+
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+            // $this->db->where('classes.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('classes.school_id', $school_id);
+        }
+        //  else if ($login_role[0] == "Regional Admin") {
+        //     $ro_id = session_get('admin')['id'];
+        //     $school_ids = $this->staff_model->getSchoolbyRegionalOffice($ro_id);
+        //     $this->db->where_in('classes.school_id', $school_ids);
+        // }
+            $class_array['school_id'] = $school_id;
             $sections = $this->input->post('sections');
             $this->classsection_model->add($class_array, $sections);
             $this->session->set_flashdata('msg', '<div class="alert alert-success text-left">Class added successfully</div>');
@@ -102,6 +117,15 @@ class Classes extends Admin_Controller {
             }
             $add_result = array_diff($sections, $prev_sections);
             $delete_result = array_diff($prev_sections, $sections);
+            $login_role = array_keys(session_get('admin')['roles']);
+
+            if ($login_role[0] == "Teacher") {
+                $school_id = session_get('admin')['school_id'];
+                // $this->db->where('classes.school_id', $school_id);
+            } else if ($login_role[0] == "School Admin") {
+                $school_id = session_get('admin')['id'];
+                // $this->db->where('classes.school_id', $school_id);
+            }
 
             if (!empty($add_result)) {
                 $vehicle_batch_array = array();
@@ -109,6 +133,7 @@ class Classes extends Admin_Controller {
                     'id' => $class_id,
                     'class' => $this->input->post('class')
                 );
+        $class_array['school_id'] = $school_id;
                 foreach ($add_result as $vec_add_key => $vec_add_value) {
 
                     $vehicle_batch_array[] = $vec_add_value;
@@ -119,6 +144,7 @@ class Classes extends Admin_Controller {
                     'id' => $class_id,
                     'class' => $this->input->post('class')
                 );
+                $class_array['school_id'] = $school_id;
                 $this->classsection_model->update($class_array);
             }
 

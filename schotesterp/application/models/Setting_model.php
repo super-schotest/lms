@@ -13,11 +13,13 @@ class Setting_model extends CI_Model {
 
         $this->db->select('sch_settings.id,sch_settings.lang_id,sch_settings.class_teacher,sch_settings.is_rtl,sch_settings.cron_secret_key, sch_settings.timezone,
           sch_settings.name,sch_settings.email,sch_settings.phone,languages.language,
-          sch_settings.address,sch_settings.dise_code,sch_settings.date_format,sch_settings.currency,sch_settings.currency_symbol,sch_settings.start_month,sch_settings.session_id,sch_settings.fee_due_days,sch_settings.image,sch_settings.theme,sessions.session'
+          sch_settings.address,sch_settings.dise_code,sch_settings.date_format,sch_settings.currency,sch_settings.currency_symbol,sch_settings.start_month,sch_settings.session_id,
+          sch_settings.fee_due_days,sch_settings.image,sch_settings.theme,sessions.session,staff.school_id,staff.ro_id'
         );
         $this->db->from('sch_settings');
         $this->db->join('sessions', 'sessions.id = sch_settings.session_id');
         $this->db->join('languages', 'languages.id = sch_settings.lang_id');
+        $this->db->join('staff', 'staff.id = sch_settings.staff_id');
         if ($id != null) {
             $this->db->where('sch_settings.id', $id);
         } else {
@@ -30,10 +32,15 @@ class Setting_model extends CI_Model {
         } else {
             $session_array = $this->session->has_userdata('session_array');
             $result = $query->result_array();
+           if (isset($result[0])) {
+            $session_id = $result[0]['session_id'];
+            $session = $result[0]['session'];
+           
             $result[0]['current_session'] = array(
-                'session_id' => $result[0]['session_id'],
-                'session' => $result[0]['session']
+                'session_id' => $session_id,
+                'session' => $session
             );
+        }
 
             if ($session_array) {
                 $session_array = $this->session->userdata('session_array');
@@ -76,6 +83,27 @@ class Setting_model extends CI_Model {
 
         return $query->row();
     }
+public function getSetting_by_Staff_id($staff_id) {
+
+    $this->db->select('sch_settings.id, sch_settings.lang_id, class_teacher.class_id, class_teacher.section_id,
+        sch_settings.is_rtl, sch_settings.fee_due_days, sch_settings.class_teacher, sch_settings.cron_secret_key,
+        sch_settings.timezone, sch_settings.name, sch_settings.email, sch_settings.phone, languages.language,
+        sch_settings.address, sch_settings.dise_code, sch_settings.date_format, sch_settings.currency,
+        sch_settings.currency_symbol, sch_settings.start_month, sch_settings.session_id,
+        sch_settings.image, sch_settings.theme, sessions.session'
+    );
+
+    $this->db->from('sch_settings');
+    $this->db->where('sch_settings.staff_id', $staff_id);
+    $this->db->join('sessions', 'sessions.id = sch_settings.session_id');
+    $this->db->join('languages', 'languages.id = sch_settings.lang_id');
+    $this->db->join('class_teacher', 'class_teacher.staff_id = sch_settings.staff_id'); // ✅ fixed line
+    $this->db->order_by('sch_settings.id');
+
+    $query = $this->db->get();
+    return $query->row();
+}
+
 
     public function remove($id) {
         $this->db->where('id', $id);
@@ -92,10 +120,19 @@ class Setting_model extends CI_Model {
         }
     }
 
-    public function getCurrentSession() {
+    public function getCurrentSession()
+    {
         $session_result = $this->get();
+        if (count($session_result)>0) {
+            if(isset(session_get('student')['role']) && session_get('student')['role']=='student')
+            {
+                return session_get('student')['session_id'];
+            }
+            return session_get('admin')['current_session_id'];
+        } else {
+            return null;
+        }
 
-        return $session_result[0]['session_id'];
     }
 
     public function getCurrentSessionName() {
@@ -105,12 +142,28 @@ class Setting_model extends CI_Model {
 
     public function getCurrentSchoolName() {
         $session_result = $this->get();
-        return $session_result[0]['name'];
+        if(isset(session_get('student')['role']) && session_get('student')['role']=='student')
+            {
+                return session_get('student')['sch_name'];
+            }
+    if (isset($session_result[0]['name'])) {
+        return session_get('admin')['school_name'];
+    }else {
+    return null; 
     }
+}
 
-    public function getStartMonth() {
+       public function getStartMonth() {
         $session_result = $this->get();
-        return $session_result[0]['start_month'];
+         if (isset($session_result[0]['start_month']))
+         {
+            return $session_result[0]['start_month'];
+         }
+         else{
+            $session_result[0]['start_month']='April';
+            return   $session_result[0]['start_month'];
+         }
+        
     }
 
     public function getCurrentSessiondata() {

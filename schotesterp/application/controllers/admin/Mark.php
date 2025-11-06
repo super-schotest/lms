@@ -1970,7 +1970,7 @@ function annual_markList_top_11_22() {
 
 
 
-    function teacher_report_card() {
+    public function teacher_report_card() {
      $this->session->set_userdata('top_menu', 'Teacherperformance');
      $this->session->set_userdata('sub_menu', 'Teacherperformance/halfyerly');
      $session = $this->setting_model->getCurrentSession();
@@ -1982,7 +1982,7 @@ function annual_markList_top_11_22() {
 
      $data['teacher_data'] = array();
 
-         $teacher_list = $this->examschedule_model->get_teacher_list_subject_wise($session);
+         $teacher_list = $this->examschedule_model->get_all_teacher_list_subject_wise($session);
 
          $data['examSchedule'] = array();
 
@@ -1993,7 +1993,7 @@ function annual_markList_top_11_22() {
              foreach ($teacher_list as $stu_key => $teacher_value) {
                $new_array = array();
 
-                $class_subject_list = $this->examschedule_model->class_subject_list($session,$teacher_value['teacher_id']);
+                $class_subject_list = $this->examschedule_model->class_subject_list($session,$teacher_value['teacher_id'],$teacher_value['class_id']);
                 $class_subject_string="";
                 // echo "<pre>";
                 // print_r($class_subject_list);
@@ -2006,14 +2006,15 @@ function annual_markList_top_11_22() {
                 {
                  $class_subject_string=$class_subject_string.$cs_value['class']."".$cs_value['section']."-".$cs_value['subject_name']." || ";
                  $exam_schedule_for_teacher = $this->examschedule_model->exam_schedule_for_teacher($session,$cs_value['teacher_subject_id'],$exam_id);
+                 if($exam_schedule_for_teacher!==null)
+                 {
                  $t_student=$this->examschedule_model->count_no_of_student($exam_schedule_for_teacher['id'],$exam_schedule_for_teacher['full_marks']+1,0);
                  $p_student=$this->examschedule_model->count_no_of_student($exam_schedule_for_teacher['id'],$exam_schedule_for_teacher['full_marks']+1,($exam_schedule_for_teacher['full_marks']*0.33));
                  $f_student=$this->examschedule_model->count_no_of_student($exam_schedule_for_teacher['id'],($exam_schedule_for_teacher['full_marks']*0.33),0);
-
                  $total_std=$total_std+$t_student['total'];
                  $total_pass=$total_pass+$p_student['total'];
                  $total_fail=$total_fail+$f_student['total'];
-
+                 }
                 }
                 // if($total_pass==0)
                 // {
@@ -9601,6 +9602,8 @@ function annual_markList_top_11_22() {
 
                 $inserted_id = $this->examresult_model->add_student_height_weight($record);
                     }
+                                $this->session->set_flashdata('msg', '<div class="alert alert-success">Height and Weight Updated Successfully</div>');
+
 
                 redirect('admin/mark/student_height_weight');
             }

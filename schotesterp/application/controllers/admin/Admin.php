@@ -84,8 +84,10 @@ class Admin extends Admin_Controller {
         $data['total_students'] = $total_students;
 
         $tot_roles = $this->role_model->get();
+         $login_role = array_keys(session_get('admin')['roles']);
         foreach ($tot_roles as $key => $value) {
-            if ($value["id"] != 1) {
+            if($value['name']==$login_role[0]) continue;
+            if ($value["id"] != '') {
                 $count_roles[$value["name"]] = $this->role_model->count_roles($value["id"]);
             }
         }
@@ -343,7 +345,7 @@ class Admin extends Admin_Controller {
         $this->form_validation->set_rules('new_pass', 'New password', 'trim|required|xss_clean|matches[confirm_pass]');
         $this->form_validation->set_rules('confirm_pass', 'Confirm password', 'trim|required|xss_clean');
         if ($this->form_validation->run() == FALSE) {
-            $sessionData = $this->session->userdata('loggedIn');
+            $sessionData = $this->customlib->getLoggedInUserData();
             $this->data['id'] = $sessionData['id'];
             $this->data['username'] = $sessionData['username'];
             $this->load->view('layout/header', $data);
@@ -534,6 +536,10 @@ class Admin extends Admin_Controller {
 
     function startmonthandend() {
         $startmonth = $this->setting_model->getStartMonth();
+        if($startmonth=="")
+        {
+            $startmonth = 4;
+        }
         if ($startmonth == 1) {
             $endmonth = 12;
         } else {
@@ -543,6 +549,7 @@ class Admin extends Admin_Controller {
     }
 
     function handle_upload() {
+        $error='';
         if (isset($_FILES["file"]) && !empty($_FILES['file']['name'])) {
             $allowedExts = array('sql');
             $temp = explode(".", $_FILES["file"]["name"]);

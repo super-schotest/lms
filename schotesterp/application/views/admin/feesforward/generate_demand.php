@@ -125,11 +125,12 @@ $currency_symbol = $this->customlib->getSchoolCurrencyFormat();
 											$total_dis_paid=0;
 											$total_fine=0;
 											$total_fine_paid=0;
+                     
 											if($due_fee_value->month!=1)
 											{
 											
                                             
-                                             foreach ($due_fee_value->current_month as  $current_fee)
+                        foreach ($due_fee_value->current_month as  $current_fee)
 											{
 										   $current_total_fees=$current_total_fees+$current_fee['total_fees'];
 										   $current_total_fees_paid=$current_total_fees_paid+$current_fee['total_fees_paid'];

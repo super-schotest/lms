@@ -28,6 +28,23 @@ class Vehicle extends Admin_Controller {
             $this->load->view('layout/footer');
         } else {
             $manufacture_year = $this->input->post('manufacture_year');
+            $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
 
 
             $data = array(
@@ -36,6 +53,7 @@ class Vehicle extends Admin_Controller {
                 'driver_name' => $this->input->post('driver_name'),
                 'driver_licence' => $this->input->post('driver_licence'),
                 'driver_contact' => $this->input->post('driver_contact'),
+                'school_id' => $school_id,
                 'note' => $this->input->post('note'),
             );
 
@@ -67,6 +85,23 @@ class Vehicle extends Admin_Controller {
             $this->load->view('layout/footer');
         } else {
             $manufacture_year = $this->input->post('manufacture_year');
+            $admin = session_get('admin');
+        $student = session_get('student');
+        
+        if (!empty($admin) && !empty($admin['roles'])) {
+            $login_role = array_keys($admin['roles']);
+        } elseif (!empty($student) && isset($student['role'])) {
+            $login_role = $student['role'];
+        } else {
+            $login_role = null; // Or some sensible default
+        }
+        if ($login_role[0] == "Teacher") {
+            $school_id = session_get('admin')['school_id'];
+        // $this->db->where('students.school_id', $school_id);
+        } else if ($login_role[0] == "School Admin") {
+            $school_id = session_get('admin')['id'];
+            // $this->db->where('students.school_id', $school_id);
+        } 
             $data = array(
                 'id' => $this->input->post('id'),
                 'vehicle_no' => $this->input->post('vehicle_no'),
@@ -74,6 +109,7 @@ class Vehicle extends Admin_Controller {
                 'driver_name' => $this->input->post('driver_name'),
                 'driver_licence' => $this->input->post('driver_licence'),
                 'driver_contact' => $this->input->post('driver_contact'),
+                'school_id' => $school_id,
                 'note' => $this->input->post('note'),
             );
             ($manufacture_year != "") ? $data['manufacture_year'] = $manufacture_year : '';

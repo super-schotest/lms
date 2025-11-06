@@ -27,6 +27,17 @@ class Leavetypes_model extends CI_model {
         return $query->result_array();
     }
 
+public function getLeaveApplication($school_id = null) {
+    // If you ever want to filter by school_id later, you can add that logic here.
+    if($school_id!=null)
+    {
+        $this->db->get_where('leave_types',$school_id);
+    }
+        $query = $this->db->get('leave_types');
+    return $query->result_array();
+}
+
+
     public function deleteLeaveType($id) {
 
         $this->db->where('id', $id);
